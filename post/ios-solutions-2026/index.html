@@ -241,7 +241,7 @@ code.has-jax {
     <i class="fa fa-file-word-o"></i>
 </span>
 <span class="post-meta-item-text">字数: </span>
-<span class="leancloud-visitors-count">20263</span>
+<span class="leancloud-visitors-count">20439</span>
 &nbsp; | &nbsp;
 <span class="post-meta-item-icon">
     <i class="fa fa-coffee"></i>
@@ -815,9 +815,9 @@ code.has-jax {
 <h1 id="propertylistconversionerror">PropertyListConversionError</h1>
 <p>修改了<code>info.plist</code>文件，使用<code>Xcode</code>重新编译时出现如下错误：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>Showing Recent Errors Only unable to read property list from file: /Users/xxx/Supporting Files/Info.plist: The operation couldn’t be completed. <span style="color:#f92672">(</span>SWBUtil.PropertyListConversionError error 2.<span style="color:#f92672">)</span>
-</span></span></code></pre></div><p>这个错误是指<code>Xcode</code>在构建时无法解析指定<code>Info.plist</code>文件，通常不是因为文件不存在，而是文件中的内容格式有误。上面这个错误没有具体指出是哪一行出现的问题，最快的诊断方法是使用<code>macOS</code>自带的<code>plutil</code>工具检查文件格式：</p>
+</span></span></code></pre></div><p>这个错误是因为<code>Xcode</code>在构建时无法解析指定<code>Info.plist</code>文件。通常不是文件不存在，而是文件中的内容格式有问题。上面错误没有具体指出是哪一行出现的问题，最快的诊断方法是使用<code>macOS</code>自带的<code>plutil</code>工具检查文件格式：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>plutil -lint /Users/xxx/Supporting<span style="color:#ae81ff">\ </span>Files/Info.plist
-</span></span></code></pre></div><p>如果<code>plist</code>文件有语法错误，<code>plutil</code>会精确指出问题所在，然后根据它的提示修改<code>Info.plist</code>文件内容即可。实际上<code>Info.plist</code>本质是一个<code>XML</code>文件，任何细小的格式错误都可能导致解析失败。</p>
+</span></span></code></pre></div><p>如果<code>plist</code>文件有语法错误，<code>plutil</code>会精确指出问题，然后根据它的提示修改<code>Info.plist</code>文件内容即可。实际上<code>Info.plist</code>本质是一个<code>XML</code>文件，任何细小的格式错误都可能导致解析失败。</p>
 <h1 id="本地podspec">本地podspec</h1>
 <p>某个组件X依赖了一个三方组件，但该三方组件支持的最低<code>iOS</code>版本为<code>15.5</code>，高于X组件支持最低<code>iOS 11.0</code>版本。为了临时调试，<font color=red>可以在本地将索引库</font>（<code>~/.cocoapods</code>目录）中将该三方组件对应版本的<code>podspec</code>索引文件中的最低支持版本修改为<code>11 .0</code>。</p>
 <p>特别注意的是，不能在<code>podfile</code>中利用<code>post_install</code>或<code>pre_install</code>钩子修改组件X依赖的该三方组件的最低支持版本。<code>post_install</code>钩子无效是因为<code>CocoaPods</code>依赖解析发生在生成<code>Pods</code>工程之前。第三方组件的索引文件<code>podspec</code>中声明了<code>platform :ios, '15.5'</code>，解析器在检查依赖关系时一旦发现X组件支持的最低版本低于三方组件的值，就会直接抛出错误，还未走到<code>post_install</code>这一步。</p>
@@ -857,6 +857,8 @@ code.has-jax {
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>git clone --depth <span style="color:#ae81ff">1</span> --branch 1.12.0 https://github.com/microsoft/plcrashreporter.git
 </span></span><span style="display:flex;"><span>cp plcrashreporter/PLCrashReporter.podspec ./
 </span></span><span style="display:flex;"><span>rm -rf plcrashreporter
+</span></span></code></pre></div><p>如果使用下面命令，很可能得到<code>json</code>文件。当运行<code>pod spec cat PLCrashReporter --version=1.12.0</code>时，<code>CocoaPods</code>会直接去远程<code>Specs</code>仓库定位并读取<code>PLCrashReporter/1.12.0/PLCrashReporter.podspec.json</code>这个文件，然后将其内容原样打印出来。因此，看到的必然是<code>JSON</code>，而非源代码仓库中的<code>Ruby</code>文件</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>pod spec cat PLCrashReporter --version<span style="color:#f92672">=</span>1.12.0 &gt; PLCrashReporter.podspec 
 </span></span></code></pre></div><h1 id="zstd_iphoneos_arm64">zstd_iphoneos_arm64</h1>
 <p>将百度官网iOS端<a href="https://lbs.baidu.com/docs/ios?title=iossdk/sdkiosdev-download">地图全功能sdk</a>下载到本地，然后需将用到的<code>xcframework</code>放进同一个目录，接着新建<code>podspec</code>文件，在其中写<code>s.vendored_frameworks = &quot;SDK/**/*.xcframework&quot;</code>。跑模拟器时执行<code>pod update</code>后，在<code>Pods-xxx.debug.xcconfig</code>和<code>Pods-xxx.release.xcconfig</code>文件中的<code>OTHER_LDFLAGS</code>总是有<code>-l &quot;zstd_iphoneos_arm64&quot;</code>，而不是<code>-l &quot;zstd_iphonesimulator&quot;</code>，所以编译一直报错。</p>
 <p>最简单的解决方案是在<code>libzstd.xcframework</code>目录下将<code>libzstd_iphonesimulator.a</code>重命名为<code>libzstd_iphoneos_arm64.a</code>，然后重新编译即可。</p>
