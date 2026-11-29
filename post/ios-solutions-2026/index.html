@@ -241,7 +241,7 @@ code.has-jax {
     <i class="fa fa-file-word-o"></i>
 </span>
 <span class="post-meta-item-text">字数: </span>
-<span class="leancloud-visitors-count">20224</span>
+<span class="leancloud-visitors-count">20263</span>
 &nbsp; | &nbsp;
 <span class="post-meta-item-icon">
     <i class="fa fa-coffee"></i>
@@ -378,7 +378,7 @@ code.has-jax {
 </ol>
 <p>为什么直接改主工程的<code>Target</code>没用？因为编译器在链接和编译依赖（<code>Compiling Dependencies</code>）阶段，会同时检查所有被引用模块（<code>Module</code>）自身携带的编译标志。</p>
 <ul>
-<li>主工程的<code>15.0</code>告诉编译器：以<code>15.0</code>为目标编译主App。</li>
+<li>主工程的<code>15.0</code>告诉编译器：以<code>15.0</code>为目标编译主<code>App</code>。</li>
 <li>但<code>Framework A</code>的<code>.swiftinterface</code>写着<code>13.0</code>，是告诉编译器以<code>13.0</code>的规则来对待这个模块。</li>
 <li>当这两者同时存在，且依赖（<code>SnapKit</code>）不支持<code>13.0</code>时，编译就会直接终止。</li>
 </ul>
@@ -450,22 +450,22 @@ code.has-jax {
 </span></span></code></pre></div><p>尝试在命令行使用<code>/Applications/Xcode.app/Contents/MacOS/Xcode</code>打开<code>Xcode</code>，还是出现错误，但此时的错误信息已经不一样了，具体信息如下：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>Error loading required libraries. If there is an ongoing installation please wait for it to complete. Otherwise reinstall. (dlopen(@rpath/Frameworks/libIDEApplicationLoader.dylib, 0x0001): Symbol not found: _XPCTypeBool   Referenced from: &lt;9AE16A95-2414-31C4-BB7F-672E0C9AE66B&gt; /Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/CoreDevice   Expected in:     &lt;781B8B5D-634D-3B6B-82FB-9080774ECF61&gt; /Library/Apple/System/Library/PrivateFrameworks/Mercury.framework/Versions/A/Mercury) zsh: abort      /Applications/Xcode.app/Contents/MacOS/Xcode
 </span></span></code></pre></div><p>上面报错是因为<code>macOS</code>系统自带的<code>Mercury.framework</code>版本太低，低版本缺少符号<code>_XPCTypeBool</code>。<code>CoreDevice</code>框架依赖这个符号，<code>dlopen</code>加载库直接失败而导致<code>Xcode main</code>阶段<code>abort</code>闪退。</p>
-<p>需要注意的是，上面这个报错不是<code>Xcode.app</code>包里的文件损坏，是系统私有框架版本不匹配。 <code>Xcode 27A266a</code>预览版要求比<code>macOS 26.6.2</code>更新系统版本，因为系统Mercury.framework缺少新的XPC符号。此时可以升级<code>mac OS beta</code>版本，但升级需要的时间比较长。</p>
+<p>需要注意的是，上面这个报错不是<code>Xcode.app</code>包里的文件损坏，是系统私有框架版本不匹配。 <code>Xcode 27A266a</code>预览版要求比<code>macOS 26.6.2</code>更新系统版本，因为系统<code>Mercury.framework</code>缺少新的<code>XPC</code>符号。此时可以升级<code>mac OS beta</code>版本，但升级需要的时间比较长。</p>
 <p>安装<code>Xcode</code>时会往<code>/Library/Developer/PrivateFrameworks/</code>放置<code>CoreDevice.framework</code>。如果这里残留了高版本的<code>CoreDevice</code>，它会强行要求新的<code>Mercury</code>符号。简单的解决方案是先关闭所有<code>Xcode、simulator、xcodebuild</code>：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>pkill -9 Xcode Simulator xcodebuild
-</span></span></code></pre></div><p>接着移除这个高版本<code>CoreDevice</code>，然后在重新打开<code>Xcode</code>，此时<code>Xcode</code>会尝试<font color="#de7802">重新部署一份和自身配套的</font> <code>CoreDevice</code>，然后就不再出现闪退了：</p>
+</span></span></code></pre></div><p>接着移除这个高版本<code>CoreDevice</code>，然后再重新打开<code>Xcode</code>，此时<code>Xcode</code>会尝试<font color="#de7802">重新部署一份和自身配套的</font> <code>CoreDevice</code>，就不再出现闪退了。使用如下命令可以删除高版本的<code>CoreDevice</code>:</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>sudo rm -rf /Library/Developer/PrivateFrameworks/CoreDevice.framework
 </span></span></code></pre></div><h1 id="m1-imac-闪屏">M1 iMac 闪屏</h1>
-<p>使用<code>M1 iMac 2021</code>款有屏幕排线/液晶硬件通病，表现为随温度升高出现闪烁、横向条纹，冷机正常，用一会就闪。如果苹果开机诊断界面也闪屏，基本就是硬件故障，软件修不好。</p>
+<p>使用<code>M1 iMac 2021</code>款有屏幕排线或液晶硬件通病，表现为随温度升高出现闪烁、横向条纹，冷机正常，用一会就闪。如果苹果开机诊断界面也闪屏，基本就是硬件故障，软件修不好。</p>
 <ol>
-<li>断电静置关机→拔掉电源线，等待3~5 分钟，重新插电开机，释放残余供电。</li>
-<li>显示器设置调整系统设置→显示器。</li>
+<li>断电静置关机→拔掉电源线，等待3~5分钟，重新插电开机，释放残余供电。</li>
+<li>显示器设置调整系统设置&mdash;&gt;显示器。</li>
 </ol>
 <ul>
 <li>关闭自动亮度、原彩显示 (<code>True Tone</code>)。</li>
 <li>关闭夜览。</li>
 <li>降低屏幕亮度，部分低亮度下的<code>PWM</code>闪烁会缓解。</li>
-<li>辅助功能→显示：打开<strong>减弱动态效果、降低透明度</strong>。</li>
+<li>辅助功能&mdash;&gt;显示：打开减弱动态效果、降低透明度。</li>
 </ul>
 <h1 id="cocoapods-cache">cocoapods cache</h1>
 <p>工具<code>cocoapods</code>的缓存分为两种，一种是<code>podspec</code>索引库缓存（每个<code>podspec</code>文件存储的是组件元信息），另一种是源码下载缓存（组件源码的压缩包）。</p>
@@ -573,7 +573,7 @@ code.has-jax {
 <li>加双引号是为了兼容文件名中有空格的情况。</li>
 </ul>
 <p>如果要的是最旧的第一个用：</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>cat &#34;$(ls -tr *.podspec | head -n 1)&#34;
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>cat <span style="color:#e6db74">&#34;</span><span style="color:#66d9ef">$(</span>ls -tr *.podspec | head -n 1<span style="color:#66d9ef">)</span><span style="color:#e6db74">&#34;</span>
 </span></span></code></pre></div><p>因为<code>macOS</code>默认是<code>zsh</code>，也可以更简洁地写：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>cat *.podspec<span style="color:#f92672">(</span>om<span style="color:#f92672">[</span>1<span style="color:#f92672">])</span>
 </span></span></code></pre></div><p>其中<code>om[1]</code>表示按修改时间排序后取第一个。<code>om[1]</code>是<code>zsh</code>中<code>Glob</code>限定符（Glob Qualifier）的组合用法，它并非命令或缩写，而是<code>zsh</code>在文件名通配（globbing）阶段提供的内置排序与筛选语法。</p>
@@ -668,7 +668,7 @@ code.has-jax {
 </span></span><span style="display:flex;"><span>os<span style="color:#f92672">.</span>makedirs(<span style="color:#e6db74">&#39;release&#39;</span>, exist_ok<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
 </span></span></code></pre></div><p>使用<code>os.makedirs(release_dir, exist_ok=True)</code>的意思是，需要递归创建目录且如果目录已经存在也不报错，继续往下走。</p>
 <h1 id="tar打包">tar打包</h1>
-<p>在python中使用<code>tar</code>命令时不会自动创建目标目录，如果目标目录不存在会报错，所以必须先创建目标目录，即使用<code>os.makedirs('release', exist_ok=True)</code>。</p>
+<p>在<code>Python</code>中使用<code>tar</code>命令时不会自动创建目标目录，如果目标目录不存在会报错，所以必须先创建目标目录，即使用<code>os.makedirs('release', exist_ok=True)</code>。</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> os
 </span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> subprocess
 </span></span><span style="display:flex;"><span>
@@ -690,15 +690,15 @@ code.has-jax {
 </span></span><span style="display:flex;"><span>    print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;打包完成: </span><span style="color:#e6db74">{</span>path<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>)
 </span></span></code></pre></div><p>有时希望解压后直接是文件而不是<code>MyPod</code>目录，用<code>-C</code>：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>subprocess<span style="color:#f92672">.</span>run([<span style="color:#e6db74">&#39;tar&#39;</span>, <span style="color:#e6db74">&#39;-czvf&#39;</span>, archive, <span style="color:#e6db74">&#39;-C&#39;</span>, name, <span style="color:#e6db74">&#39;.&#39;</span>], check<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
-</span></span></code></pre></div><h1 id="sqlcipher问题">sqlcipher问题</h1>
+</span></span></code></pre></div><h1 id="sqlcipher冲突">sqlcipher冲突</h1>
 <p>原来使用<code>FMDB</code>能够打开某个未加密<code>sqlite</code>数据库文件，升级某个组件后，发现打开这个未加密的<code>sqlite</code>数据库文件出错，调试后发现是下面代码返回<code>nil</code>：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-swift" data-lang="swift"><span style="display:flex;"><span><span style="color:#66d9ef">return</span> [<span style="color:#66d9ef">self</span> initWithPath:aPath flags:SQLITE_OPEN_READWRITE <span style="color:#f92672">|</span> SQLITE_OPEN_CREATE vfs:<span style="color:#66d9ef">nil</span>]; 
-</span></span></code></pre></div><p>最后发现是<code>sqlcipher</code>冲突问题，解决方案是将原来组件依赖的<code>sqlcipher</code>先编译，即在主工程中将原来依赖的<code>-framework sqlicipher</code>放在<code>OTHER_LDFLAGS</code>设置的第一行。</p>
+</span></span></code></pre></div><p>最后发现是<code>sqlcipher</code>冲突，解决方案是将原来组件依赖的<code>sqlcipher</code>先编译，即在主工程中将原来依赖的<code>-framework sqlicipher</code>放在<code>OTHER_LDFLAGS</code>设置的第一行。</p>
 <h1 id="doesnt-support-network-extensions">doesn&rsquo;t support Network Extensions</h1>
 <p>调试某个没有网络扩展的<code>target</code>时，出现如下错误：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>Provisioning profile <span style="color:#e6db74">&#34;xxx_development&#34;</span> doesn<span style="color:#960050;background-color:#1e0010">&#39;</span>t support the Network Extensions capability.
 </span></span></code></pre></div><p>这个错误表示描述文件中没有支持<code>Network Extensions</code>扩展能力。按照提示，虽然在这个<code>target</code>中的<code>Capability</code>面板中关闭网络相关的权限，但重新编译时还是出现相同的编译错误。</p>
-<p>这是因为<code>Capabilities</code>面板修改的是可视化入口，真正决定签名权限的是<code>entitlements</code>文件中的配置，所以需要打开这个<code>target</code>对应的<code>entitlements</code>文件，然后删除<code>networkextension</code>项目条目即可。</p>
+<p>这是因为<code>Capabilities</code>面板修改的是可视化入口，真正决定签名权限的是<code>entitlements</code>文件中的配置。因此，需要打开这个<code>target</code>对应的<code>entitlements</code>文件，然后删除<code>networkextension</code>条目即可。</p>
 <p>下面是一段将<code>.a</code>文件转成<code>xcframework</code>的<code>shell</code>代码:</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span><span style="color:#75715e">#!/bin/bash
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>set -e
@@ -773,7 +773,7 @@ code.has-jax {
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span>echo -e <span style="color:#e6db74">&#34;\n🎉 完成！输出：</span>$XCFRAMEWORK_OUT<span style="color:#e6db74">&#34;</span>
 </span></span></code></pre></div><h1 id="xcframework_converter">xcframework_converter</h1>
-<p>小工具<code>XCFrameworkConverter</code>是一个能够将一个旧版的<code>.framework</code>（静态或动态）转换为功能齐全的 <code>.xcframework</code>。此外，它还会对二进制文件进行修补，以添加一个<code>arm64</code>模拟器切片。它还提供了一个<code>CocoaPods</code>修补工具，使该工具无需自定义<code>Podfile</code>中的依赖项即可运行。</p>
+<p>工具<code>XCFrameworkConverter</code>是一个能够将一个旧版的<code>.framework</code>（静态或动态）转换为功能齐全的 <code>.xcframework</code>。此外，它还会对二进制文件进行修补，以添加一个<code>arm64</code>模拟器切片。它还提供了一个<code>CocoaPods</code>修补工具，使该工具无需自定义<code>Podfile</code>中的依赖项即可运行。</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>gem install xcframework_converter
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span>xcfconvert path
@@ -1333,7 +1333,7 @@ code.has-jax {
     <li><a href="#提取podspec版本">提取podspec版本</a></li>
     <li><a href="#删除目录">删除目录</a></li>
     <li><a href="#tar打包">tar打包</a></li>
-    <li><a href="#sqlcipher问题">sqlcipher问题</a></li>
+    <li><a href="#sqlcipher冲突">sqlcipher冲突</a></li>
     <li><a href="#doesnt-support-network-extensions">doesn&rsquo;t support Network Extensions</a></li>
     <li><a href="#xcframework_converter">xcframework_converter</a></li>
     <li><a href="#include-zlibh">include &ldquo;zlib.h&rdquo;</a></li>
