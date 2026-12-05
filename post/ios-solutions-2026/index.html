@@ -241,13 +241,13 @@ code.has-jax {
     <i class="fa fa-file-word-o"></i>
 </span>
 <span class="post-meta-item-text">字数: </span>
-<span class="leancloud-visitors-count">21024</span>
+<span class="leancloud-visitors-count">21119</span>
 &nbsp; | &nbsp;
 <span class="post-meta-item-icon">
     <i class="fa fa-coffee"></i>
 </span>
 <span class="post-meta-item-text">阅读: </span>
-<span class="leancloud-visitors-count">42 分钟</span>
+<span class="leancloud-visitors-count">43 分钟</span>
 </span>
       </div>
     </header>
@@ -1167,8 +1167,13 @@ code.has-jax {
 </span></span><span style="display:flex;"><span>echo <span style="color:#e6db74">&#34;</span>$now<span style="color:#e6db74">&#34;</span>
 </span></span></code></pre></div><h1 id="sqlicipher">sqlicipher</h1>
 <p>在工程中升级了<code>sqlcipher</code>版本后，编译FMDB组件相关的错误<code>Call to undeclared function 'sqlite3_rekey'; ISO C99 and later do not support implicit function declarations</code>。</p>
-<p>上面错误是这是因为升级<code>sqlicipher</code>后，<code>FMDB</code>源码里直接使用<code>sqlite3_rekey()</code>，但编译器读到的是系统自带的<code>sqlite3.h</code>，是没有 <code>sqlite3_rekey/sqlite3_key</code>声明，而不是<code>sqlicipher</code>带的、带<code>codec</code>扩展的<code>sqlite3.h</code>，Xcode新版本把隐式函数声明直接当成<code>Error</code>，不再是<code>Warning</code>。</p>
-<p>此时<code>sqlcipher</code>必须开启<code>SQLITE_HAS_CODEC</code>，这两个加密函数才会在头文件里暴露。不能混进系统<code>libsqlite3</code>或其它普通<code>SQLite</code>依赖。</p>
+<p>上面错误是因为<code>FMDB</code>源码里直接使用<code>sqlite3_rekey()</code>，但编译器读到的是系统自带的<code>sqlite3.h</code>而不是<code>sqlcihper</code>自带的<code>sqlite3.h</code>，它里面并没有<code>sqlite3_rekey/sqlite3_key</code>等与加密相关的函数声明，编译器因此报错。</p>
+<p>此时最直接、兼容性最好的方法是在<code>FMDatabase.m</code>中手动添加函数声明。这种方式特别适合通过静态库方式集成<code>SQLCipher</code>，导致找不到<code>&lt;SQLCipher/sqlite3.h&gt;</code>路径的情况。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span><span style="color:#75715e">#if defined(SQLITE_HAS_CODEC)
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>SQLITE_API <span style="color:#66d9ef">int</span> <span style="color:#a6e22e">sqlite3_key</span>(sqlite3 <span style="color:#f92672">*</span>db, <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pKey, <span style="color:#66d9ef">int</span> nKey);
+</span></span><span style="display:flex;"><span>SQLITE_API <span style="color:#66d9ef">int</span> <span style="color:#a6e22e">sqlite3_rekey</span>(sqlite3 <span style="color:#f92672">*</span>db, <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pKey, <span style="color:#66d9ef">int</span> nKey);
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#endif
+</span></span></span></code></pre></div><p>实际上应当使用<code>sqlicipher</code>自带的，带<code>codec</code>扩展的<code>sqlite3.h</code>，即可以通过修改<code>FMDB</code>的<code>Header Search Path</code>，让FMDB优先找到<code>SQLCipher</code>的<code>sqlite3.h</code>。</p>
 
     </div>
     <footer class="post-footer">
