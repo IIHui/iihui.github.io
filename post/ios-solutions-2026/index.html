@@ -241,7 +241,7 @@ code.has-jax {
     <i class="fa fa-file-word-o"></i>
 </span>
 <span class="post-meta-item-text">字数: </span>
-<span class="leancloud-visitors-count">21430</span>
+<span class="leancloud-visitors-count">21470</span>
 &nbsp; | &nbsp;
 <span class="post-meta-item-icon">
     <i class="fa fa-coffee"></i>
@@ -1181,8 +1181,8 @@ code.has-jax {
 </span></span><span style="display:flex;"><span>    config<span style="color:#f92672">.</span>build_settings<span style="color:#f92672">[</span><span style="color:#e6db74">&#39;HEADER_SEARCH_PATHS&#39;</span><span style="color:#f92672">]</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#39;${PODS_ROOT}/xxx/sqlcipher.framework/Headers&#39;</span>
 </span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">end</span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">end</span>
-</span></span></code></pre></div><p>使用CocoaPods时，在某些情况下（尤其是<code>FMDB</code>主包、不是<code>FMDB/SQLCipher subspec</code>、或者其他依赖自动引入 <code>sqlite</code>），会自动注入链接参数<code>-lsqlite3</code>。一旦带上<code>-lsqlite3</code>就会链接系统自带的普通<code>sqlite3</code>，而<code>SQLCipher</code>本身是一套独立的<code>sqlite</code>分支（带<code>codec</code>加密）。</p>
-<p>两个<code>sqlite</code>库同时链接就会出现符号冲突，典型现象有编译时头文件读到系统<code>sqlite3.h</code> → <code>sqlite3_rekey</code> 未声明，就是上面的报错。运行时随机崩溃、解密报错<code>file is not a database</code>等。可以通过脚本清除<code>sqlite3</code>:</p>
+</span></span></code></pre></div><p>使用<code>CocoaPods</code>时，在某些情况下（尤其是<code>FMDB</code>主包、不是<code>FMDB/SQLCipher subspec</code>、或者其他依赖自动引入<code>sqlite</code>），会自动注入链接参数<code>-lsqlite3</code>。一旦带上<code>-lsqlite3</code>就会链接系统自带的普通<code>sqlite3</code>，而<code>SQLCipher</code>本身是一套独立的<code>sqlite</code>分支（带<code>codec</code>加密）。</p>
+<p>两个<code>sqlite</code>库同时链接就会出现符号冲突，编译或运行时可能出现异常。例如编译时头文件读到系统<code>sqlite3.h</code>→<code>sqlite3_rekey</code>未声明，就是上面的报错。运行时可能出现随机崩溃，解密报错<code>file is not a database</code>等。可以通过在<code>podfile</code>中清除<code>sqlite3</code>相关的链接参数:</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ruby" data-lang="ruby"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">fix_sqlcipher</span> (filePath)
 </span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">File</span><span style="color:#f92672">.</span>open(filePath, <span style="color:#e6db74">&#34;r:utf-8&#34;</span>) <span style="color:#66d9ef">do</span> <span style="color:#f92672">|</span>lines<span style="color:#f92672">|</span>
 </span></span><span style="display:flex;"><span>    buffer <span style="color:#f92672">=</span> lines<span style="color:#f92672">.</span>read<span style="color:#f92672">.</span>gsub(<span style="color:#e6db74">&#34;-l</span><span style="color:#ae81ff">\&#34;</span><span style="color:#e6db74">sqlite3</span><span style="color:#ae81ff">\&#34;</span><span style="color:#e6db74">&#34;</span>, <span style="color:#e6db74">&#34;&#34;</span>)<span style="color:#f92672">.</span>gsub(<span style="color:#e6db74">&#34;-l</span><span style="color:#ae81ff">\&#34;</span><span style="color:#e6db74">sqlite3.0</span><span style="color:#ae81ff">\&#34;</span><span style="color:#e6db74">&#34;</span>, <span style="color:#e6db74">&#34;&#34;</span>)
