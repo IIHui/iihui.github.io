@@ -241,13 +241,13 @@ code.has-jax {
     <i class="fa fa-file-word-o"></i>
 </span>
 <span class="post-meta-item-text">字数: </span>
-<span class="leancloud-visitors-count">21474</span>
+<span class="leancloud-visitors-count">21560</span>
 &nbsp; | &nbsp;
 <span class="post-meta-item-icon">
     <i class="fa fa-coffee"></i>
 </span>
 <span class="post-meta-item-text">阅读: </span>
-<span class="leancloud-visitors-count">43 分钟</span>
+<span class="leancloud-visitors-count">44 分钟</span>
 </span>
       </div>
     </header>
@@ -1166,14 +1166,14 @@ code.has-jax {
 </span></span><span style="display:flex;"><span>now<span style="color:#f92672">=</span><span style="color:#66d9ef">$(</span>date +%Y%m%d%H<span style="color:#66d9ef">)</span>
 </span></span><span style="display:flex;"><span>echo <span style="color:#e6db74">&#34;</span>$now<span style="color:#e6db74">&#34;</span>
 </span></span></code></pre></div><h1 id="sqlicipher">sqlicipher</h1>
-<p>在工程中升级了<code>sqlcipher</code>版本后，编译<code>FMDB</code>组件时，出现了错误<code>Call to undeclared function 'sqlite3_rekey'; ISO C99 and later do not support implicit function declarations</code>。</p>
-<p>上面错误是因为<code>FMDB</code>源码里直接使用了<code>sqlite3_rekey()</code>，但编译器读到的是系统自带的<code>sqlite3.h</code>而不是<code>sqlcihper</code>组件中带的<code>sqlite3.h</code>，系统的<code>sqlite3.h</code>里面并没有<code>sqlite3_rekey/sqlite3_key</code>等与加密相关的函数声明。</p>
-<p>此时最直接、兼容性最好的方法是在<code>FMDatabase.m</code>中手动添加函数声明。这种方式特别适合通过静态库方式集成<code>SQLCipher</code>，导致找不到<code>&lt;SQLCipher/sqlite3.h&gt;</code>路径的情况。</p>
+<p>工程中同时引入了<code>FMDB</code>及<code>sqlcipher</code>组件，升级了<code>sqlcipher</code>后，编译<code>FMDB</code>组件时，出现了编译错误<code>Call to undeclared function 'sqlite3_rekey'; ISO C99 and later do not support implicit function declarations</code>。</p>
+<p>上面错误是因为<code>FMDB</code>源码里直接使用了<code>sqlite3_rekey()</code>，但编译器读到的是系统自带的<code>sqlite3.h</code>而不是<code>sqlcihper</code>组件中带的<code>sqlite3.h</code>文件，而系统的<code>sqlite3.h</code>里面并没有<code>sqlite3_rekey/sqlite3_key</code>等与加密相关的函数声明。</p>
+<p>此时最直接、兼容性最好的方法是在<code>FMDatabase.m</code>中手动添加函数声明，即在文件顶部的<code>#import</code>语句下方，插入以下声明代码。这种方式特别适合通过静态库方式集成<code>SQLCipher</code>，导致找不到<code>&lt;SQLCipher/sqlite3.h&gt;</code>路径的情况。</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span><span style="color:#75715e">#if defined(SQLITE_HAS_CODEC)
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>SQLITE_API <span style="color:#66d9ef">int</span> <span style="color:#a6e22e">sqlite3_key</span>(sqlite3 <span style="color:#f92672">*</span>db, <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pKey, <span style="color:#66d9ef">int</span> nKey);
 </span></span><span style="display:flex;"><span>SQLITE_API <span style="color:#66d9ef">int</span> <span style="color:#a6e22e">sqlite3_rekey</span>(sqlite3 <span style="color:#f92672">*</span>db, <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">void</span> <span style="color:#f92672">*</span>pKey, <span style="color:#66d9ef">int</span> nKey);
 </span></span><span style="display:flex;"><span><span style="color:#75715e">#endif
-</span></span></span></code></pre></div><p>实际上应当使用<code>sqlicipher</code>自带的，即带<code>codec</code>扩展的<code>sqlite3.h</code>。可以通过修改<code>FMDB</code>的<code>Header Search Path</code>，让<code>FMDB</code>优先找到<code>SQLCipher</code>的<code>sqlite3.h</code>。</p>
+</span></span></span></code></pre></div><p>实际上应当使用<code>sqlicipher</code>自带的，即带<code>codec</code>扩展的<code>sqlite3.h</code>。可以通过修改<code>FMDB</code>组件的<code>Header Search Path</code>，让<code>FMDB</code>优先找到<code>SQLCipher</code>带的<code>sqlite3.h</code>。</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ruby" data-lang="ruby"><span style="display:flex;"><span><span style="color:#66d9ef">if</span> target<span style="color:#f92672">.</span>name <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;FMDB&#39;</span>
 </span></span><span style="display:flex;"><span>  target<span style="color:#f92672">.</span>build_configurations<span style="color:#f92672">.</span>each <span style="color:#66d9ef">do</span> <span style="color:#f92672">|</span>config<span style="color:#f92672">|</span>
 </span></span><span style="display:flex;"><span>    config<span style="color:#f92672">.</span>build_settings<span style="color:#f92672">[</span><span style="color:#e6db74">&#39;GCC_PREPROCESSOR_DEFINITIONS&#39;</span><span style="color:#f92672">]</span> <span style="color:#f92672">||=</span> <span style="color:#f92672">[</span><span style="color:#e6db74">&#39;$(inherited)&#39;</span><span style="color:#f92672">]</span>
@@ -1181,8 +1181,8 @@ code.has-jax {
 </span></span><span style="display:flex;"><span>    config<span style="color:#f92672">.</span>build_settings<span style="color:#f92672">[</span><span style="color:#e6db74">&#39;HEADER_SEARCH_PATHS&#39;</span><span style="color:#f92672">]</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#39;${PODS_ROOT}/xxx/sqlcipher.framework/Headers&#39;</span>
 </span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">end</span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">end</span>
-</span></span></code></pre></div><p>使用<code>CocoaPods</code>时，在某些情况下（尤其是<code>FMDB</code>主包、不是<code>FMDB/SQLCipher subspec</code>、或者其他依赖自动引入<code>sqlite</code>），会自动注入链接参数<code>-lsqlite3</code>。一旦带上<code>-lsqlite3</code>就会链接系统自带的普通<code>sqlite3</code>，而<code>SQLCipher</code>本身是一套独立的<code>sqlite</code>分支（带<code>codec</code>加密）。</p>
-<p>两个<code>sqlite</code>库同时链接就会出现符号冲突，编译或运行时可能出现异常。例如编译时头文件读到系统<code>sqlite3.h</code>→<code>sqlite3_rekey</code>未声明，就是上面的报错。运行时可能出现随机崩溃，解密报错<code>file is not a database</code>等。可以通过在<code>podfile</code>中清除<code>sqlite3</code>相关的链接参数:</p>
+</span></span></code></pre></div><p>使用<code>CocoaPods</code>时，在某些情况（尤其是<code>FMDB</code>主包，而不是<code>FMDB/SQLCipher subspec</code>时或其它依赖自动引入<code>sqlite</code>），会自动注入链接参数<code>-lsqlite3</code>。一旦带上<code>-lsqlite3</code>就会链接系统自带的普通<code>sqlite3</code>，而不是<code>sqlcipher</code>带的<code>sqlite3</code>。实际上，<code>SQLCipher</code>本身是一套独立的<code>sqlite</code>分支（带<code>codec</code>加密）。</p>
+<p>两个<code>sqlite</code>库同时链接会出现符号冲突，编译或运行时可能出现异常。例如，若编译时头文件读到系统<code>sqlite3.h</code>→<code>sqlite3_rekey</code>未声明，就是上面的报错。运行时可能出现随机崩溃，解密数据库文件时报错<code>file is not a database</code>等。可以通过在<code>podfile</code>中清除<code>sqlite3</code>相关的链接参数:</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ruby" data-lang="ruby"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">remove_sqlite3</span> (filePath)
 </span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">File</span><span style="color:#f92672">.</span>open(filePath, <span style="color:#e6db74">&#34;r:utf-8&#34;</span>) <span style="color:#66d9ef">do</span> <span style="color:#f92672">|</span>lines<span style="color:#f92672">|</span>
 </span></span><span style="display:flex;"><span>    buffer <span style="color:#f92672">=</span> lines<span style="color:#f92672">.</span>read<span style="color:#f92672">.</span>gsub(<span style="color:#e6db74">&#34;-l</span><span style="color:#ae81ff">\&#34;</span><span style="color:#e6db74">sqlite3</span><span style="color:#ae81ff">\&#34;</span><span style="color:#e6db74">&#34;</span>, <span style="color:#e6db74">&#34;&#34;</span>)<span style="color:#f92672">.</span>gsub(<span style="color:#e6db74">&#34;-l</span><span style="color:#ae81ff">\&#34;</span><span style="color:#e6db74">sqlite3.0</span><span style="color:#ae81ff">\&#34;</span><span style="color:#e6db74">&#34;</span>, <span style="color:#e6db74">&#34;&#34;</span>)
