@@ -241,7 +241,7 @@ code.has-jax {
     <i class="fa fa-file-word-o"></i>
 </span>
 <span class="post-meta-item-text">字数: </span>
-<span class="leancloud-visitors-count">22329</span>
+<span class="leancloud-visitors-count">22314</span>
 &nbsp; | &nbsp;
 <span class="post-meta-item-icon">
     <i class="fa fa-coffee"></i>
@@ -695,9 +695,9 @@ code.has-jax {
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-swift" data-lang="swift"><span style="display:flex;"><span><span style="color:#66d9ef">return</span> [<span style="color:#66d9ef">self</span> initWithPath:aPath flags:SQLITE_OPEN_READWRITE <span style="color:#f92672">|</span> SQLITE_OPEN_CREATE vfs:<span style="color:#66d9ef">nil</span>]; 
 </span></span></code></pre></div><p>最后发现是<code>sqlcipher</code>冲突，解决方案是将原来组件依赖的<code>sqlcipher</code>先编译，即在主工程中将原来依赖的<code>-framework sqlicipher</code>放在主工程<code>OTHER_LDFLAGS</code>设置的第一行。</p>
 <h1 id="doesnt-support-network-extensions">doesn&rsquo;t support Network Extensions</h1>
-<p>调试某个没有网络扩展的<code>target</code>时，出现如下错误：</p>
+<p>调试某个没有网络扩展的主工程<code>target</code>时，出现如下错误。这个错误表示描述文件中没有支持<code>Network Extensions</code>扩展能力。</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>Provisioning profile <span style="color:#e6db74">&#34;xxx_development&#34;</span> doesn<span style="color:#960050;background-color:#1e0010">&#39;</span>t support the Network Extensions capability.
-</span></span></code></pre></div><p>这个错误表示描述文件中没有支持<code>Network Extensions</code>扩展能力。按照提示，虽然在这个<code>target</code>中的<code>Capability</code>面板中关闭网络相关的权限，但重新编译时还是出现相同的编译错误。</p>
+</span></span></code></pre></div><p>按照提示，虽然在主工程对应<code>target</code>中的<code>Capability</code>面板中关闭了网络相关的权限，但重新编译时还是出现相同的编译错误。</p>
 <p>这是因为<code>Capabilities</code>面板修改的是可视化入口，真正决定签名权限的是<code>entitlements</code>文件中的配置。因此，需要打开这个<code>target</code>对应的<code>entitlements</code>文件，然后删除<code>networkextension</code>条目即可。</p>
 <p>下面是一段将<code>.a</code>文件转成<code>xcframework</code>的<code>shell</code>代码:</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span><span style="color:#75715e">#!/bin/bash
@@ -773,7 +773,7 @@ code.has-jax {
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span>echo -e <span style="color:#e6db74">&#34;\n🎉 完成！输出：</span>$XCFRAMEWORK_OUT<span style="color:#e6db74">&#34;</span>
 </span></span></code></pre></div><h1 id="xcframework_converter">xcframework_converter</h1>
-<p>工具<code>XCFrameworkConverter</code>是一个能够将一个旧版的<code>.framework</code>（静态或动态）转换为功能齐全的 <code>.xcframework</code>。此外，它还会对二进制文件进行修补，以添加一个<code>arm64</code>模拟器切片。它还提供了一个<code>CocoaPods</code>修补工具，使该工具无需自定义<code>Podfile</code>中的依赖项即可运行。</p>
+<p>工具<code>XCFrameworkConverter</code>能够将一个旧版的<code>.framework</code>（静态或动态）转换为<code>.xcframework</code>。它会对二进制文件进行修补，添加一个<code>arm64</code>模拟器切片。它还提供了一个<code>CocoaPods</code>修补工具，使该工具无需自定义<code>Podfile</code>中的依赖项即可运行。</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>gem install xcframework_converter
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span>xcfconvert path
@@ -811,11 +811,11 @@ code.has-jax {
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-swift" data-lang="swift"><span style="display:flex;"><span><span style="color:#66d9ef">if</span> <span style="color:#75715e">#available</span>(<span style="color:#75715e">iOS</span> <span style="color:#ae81ff">26.0</span>, <span style="color:#f92672">*</span>)
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span> <span style="color:#75715e">#available</span>(<span style="color:#75715e">iOS</span> <span style="color:#ae81ff">26</span>, <span style="color:#f92672">*</span>)
-</span></span></code></pre></div><p>虽然两种声明方式功能一致，但在风格和语义上存在细微差别。<code>iOS 26</code>（整数）更简洁，直接指定主版本号。Swift语言设计上支持这种简写，编译器会将其理解为<code>26.0</code>。而<code>iOS 26.0</code>（浮点数）更精确和严谨，它显式地写出了主次版本号，与<code>Apple SDK</code>中<code>API</code>的可用性标注格式（如<code>introduced: 26.0</code>）保持一致，可读性更强。</p>
+</span></span></code></pre></div><p>虽然两种声明方式功能一致，但在风格和语义上存在细微差别。<code>iOS 26</code>（整数）更简洁，直接指定主版本号，编译器会将其理解为<code>26.0</code>。而<code>iOS 26.0</code>（浮点数）更精确和严谨，它显式地写出了主次版本号，与<code>Apple SDK</code>中<code>API</code>的可用性标注格式（如<code>introduced: 26.0</code>）保持一致，可读性更强。</p>
 <h1 id="propertylistconversionerror">PropertyListConversionError</h1>
-<p>修改了<code>info.plist</code>文件，使用<code>Xcode</code>重新编译时出现如下错误：</p>
+<p>修改了工程中的<code>info.plist</code>文件，使用<code>Xcode</code>重新编译时出现如下错误，这个错误是因为<code>Xcode</code>在构建时无法解析指定<code>Info.plist</code>文件。</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>Showing Recent Errors Only unable to read property list from file: /Users/xxx/Supporting Files/Info.plist: The operation couldn’t be completed. <span style="color:#f92672">(</span>SWBUtil.PropertyListConversionError error 2.<span style="color:#f92672">)</span>
-</span></span></code></pre></div><p>这个错误是因为<code>Xcode</code>在构建时无法解析指定<code>Info.plist</code>文件。通常不是文件不存在，而是文件中的内容格式有问题。上面错误没有具体指出是哪一行出现的问题，最快的诊断方法是使用<code>macOS</code>自带的<code>plutil</code>工具检查文件格式：</p>
+</span></span></code></pre></div><p>上面错误通常不是文件不存在，而是文件中的内容格式有问题。错误信息没有具体指出是哪一行出现的问题，最快的诊断方法是使用<code>macOS</code>自带的<code>plutil</code>工具检查文件格式：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>plutil -lint /Users/xxx/Supporting<span style="color:#ae81ff">\ </span>Files/Info.plist
 </span></span></code></pre></div><p>如果<code>plist</code>文件有语法错误，<code>plutil</code>会精确指出问题，然后根据它的提示修改<code>Info.plist</code>文件内容即可。实际上<code>Info.plist</code>本质是一个<code>XML</code>文件，任何细小的格式错误都可能导致解析失败。</p>
 <h1 id="本地podspec">本地podspec</h1>
