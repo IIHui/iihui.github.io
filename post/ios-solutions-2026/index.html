@@ -241,13 +241,13 @@ code.has-jax {
     <i class="fa fa-file-word-o"></i>
 </span>
 <span class="post-meta-item-text">字数: </span>
-<span class="leancloud-visitors-count">21640</span>
+<span class="leancloud-visitors-count">22253</span>
 &nbsp; | &nbsp;
 <span class="post-meta-item-icon">
     <i class="fa fa-coffee"></i>
 </span>
 <span class="post-meta-item-text">阅读: </span>
-<span class="leancloud-visitors-count">44 分钟</span>
+<span class="leancloud-visitors-count">45 分钟</span>
 </span>
       </div>
     </header>
@@ -1128,9 +1128,25 @@ code.has-jax {
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>find <span style="color:#e6db74">&#34;</span>$build_path<span style="color:#e6db74">&#34;</span> -mindepth <span style="color:#ae81ff">1</span> -maxdepth <span style="color:#ae81ff">1</span> <span style="color:#ae81ff">\
 </span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  ! -name <span style="color:#e6db74">&#39;*.dSYM&#39;</span> ! -name <span style="color:#e6db74">&#39;*.ipa&#39;</span> <span style="color:#ae81ff">\
 </span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  -exec rm -rf <span style="color:#f92672">{}</span> +
-</span></span></code></pre></div><p>即<code>-exec rm -rf {} +</code>是把<code>find</code>找到的所有路径，攒成一条<code>rm -rf path1 path2 ...</code>命令，一次性删掉。它比<code>\;</code>逐条执行高效，比<code>xargs</code>少一层管道，是<code>find</code>里批量删除的标准写法。</p>
+</span></span></code></pre></div><p>即<code>-exec rm -rf {} +</code>是把<code>find</code>找到的所有路径，一次性攒成一条<code>rm -rf path1 path2 ...</code>命令，一次性删掉。它比<code>-exec rm -rf {} \;</code>更高效，是<code>find</code>里批量删除的标准写法。因为<code>-exec rm -rf {} \;</code>会为<code>find</code>找到的每一个文件或目录，单独启动一次<code>rm</code>进程。</p>
+<p>如果查到的是上千个文件使用<code>-exec rm -rf {} +</code>也没有问题，可以放心使用。其实，「一次性传递」在表述上不够精确，它实际上是一个智能的“分批传递”机制，正是为了安全、高效地处理海量文件而设计的。</p>
+<p>操作系统确实对单次传给命令的参数总长度有上限，即<code>ARG_MAX</code>（值大小跟系统和版本有关系）。如果直接使用<code>rm -rf *.log</code>这样的通配符，当文件多到参数列表超限时，就会报<code>Argument list too long</code> 错误。</p>
+<p>但<code>find ... -exec ... {} +</code>的聪明之处在于，<code>find</code>在内部会自动处理这个限制。它并非真的把所有文件名都塞进一次<code>rm</code>调用里，而是：</p>
+<ol>
+<li>
+<p>将找到的文件名累积起来。</p>
+</li>
+<li>
+<p>在总长度即将达到 <code>ARG_MAX</code> 限制前，自动将它们分成一批，执行一次<code>rm -rf 文件1 文件2 ...</code>。</p>
+</li>
+<li>
+<p>然后清空累积，继续为下一批文件重复这个过程，直到所有文件处理完毕。</p>
+</li>
+</ol>
+<p>因此，即使有十万级的文件，它也只是会分成多个批次执行，而每个批次都在系统允许的安全范围内。所以，对于“上千个”这个量级，<code>find</code>的分批机制可以轻松应对。</p>
+<p>使用<code>-exec rm -rf {} +</code>的风险与文件数量无关，而完全来自于<code>rm -rf</code>命令本身的破坏性。核心风险是误删，即<code>rm -rf</code>会无提示地递归强制删除。风险在于<code>find</code>找到的路径是否正确。如果<code>find</code>的起始路径或匹配条件写错，导致扫描到了错误的目录（例如根目录<code>/</code>或用户主目录<code>~</code>），那么<code>+</code>的高效率反而会更快地删除大量重要数据。</p>
 <h1 id="podspec读取环境变量-1">podspec读取环境变量</h1>
-<p>在<code>podspec</code>和<code>podfile</code>中怎么读取在<code>zshrc</code>文件中定义的<code>export use_simulator=1</code>变量的值？可以通过<code>ENV</code>来读取环境变量，不过读取到的是字符串值：</p>
+<p>在<code>podspec</code>和<code>podfile</code>中怎么读取在<code>zshrc</code>配置文件中定义的<code>export use_simulator=1</code>变量的值？可以通过<code>ENV</code>来读取环境变量，不过读取到的是字符串值：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ruby" data-lang="ruby"><span style="display:flex;"><span><span style="color:#75715e"># Podfile</span>
 </span></span><span style="display:flex;"><span><span style="color:#75715e"># 直接读取变量值</span>
 </span></span><span style="display:flex;"><span>simulator_flag <span style="color:#f92672">=</span> <span style="color:#66d9ef">ENV</span><span style="color:#f92672">[</span><span style="color:#e6db74">&#39;use_simulator&#39;</span><span style="color:#f92672">]</span>
@@ -1143,7 +1159,7 @@ code.has-jax {
 </span></span><span style="display:flex;"><span>  <span style="color:#75715e"># 默认逻辑</span>
 </span></span><span style="display:flex;"><span>  pod <span style="color:#e6db74">&#39;SomeFramework&#39;</span>
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">end</span>
-</span></span></code></pre></div><p>如果要将读取的环境变量值转换为整数，可以使用<code>to_i</code>：</p>
+</span></span></code></pre></div><p>如果要将读取的环境变量值（字符串类型）转换为整数，可以使用<code>to_i</code>，：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ruby" data-lang="ruby"><span style="display:flex;"><span>use_simulator <span style="color:#f92672">=</span> <span style="color:#66d9ef">ENV</span><span style="color:#f92672">.</span>fetch(<span style="color:#e6db74">&#39;use_simulator&#39;</span>, <span style="color:#e6db74">&#39;0&#39;</span>)<span style="color:#f92672">.</span>to_i
 </span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span> use_simulator <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>
 </span></span><span style="display:flex;"><span>  <span style="color:#f92672">...</span>
