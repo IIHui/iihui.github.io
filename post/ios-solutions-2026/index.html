@@ -241,7 +241,7 @@ code.has-jax {
     <i class="fa fa-file-word-o"></i>
 </span>
 <span class="post-meta-item-text">字数: </span>
-<span class="leancloud-visitors-count">23172</span>
+<span class="leancloud-visitors-count">23267</span>
 &nbsp; | &nbsp;
 <span class="post-meta-item-icon">
     <i class="fa fa-coffee"></i>
@@ -1122,30 +1122,19 @@ code.has-jax {
 </span></span></code></pre></div><p>下面是一条通用<code>Unix/Linux/macOS shell</code>命令，在<code>macOS</code>的<code>zsh</code>或<code>bash</code>中都可以使用。在当前工作目录下创建一个名为<code>.devops</code>的目录，如果它已经存在就什么都不做，也不报错。其中，<code>-p</code>表示需要时自动创建父目录，如果目标目录已存在，不会报错：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>mkdir -p .devops
 </span></span></code></pre></div><h1 id="-exit-1">|| exit 1</h1>
-<p>在<code>shell</code>脚本中命令常常看到命令后面拼接<code>|| exit 1</code>，它的含义是什么？如果前面的命令执行成功，退出状态码为0，<code>||</code>右边不执行，脚本继续往下走。如果前面的命令执行失败，<font color="#de7802">退出状态码非0</font>，则执行<code>exit 1</code>，立即退出当前<code>shell</code>脚本，并把退出码设为1，而退出码为1是表示非正常退出：</p>
+<p>在<code>Shell</code>脚本中，常常看到命令后面拼接<code>|| exit 1</code>，它的含义是什么？如果前面的命令执行成功，退出状态码为0，<code>||</code>右边不执行，脚本继续往下走。如果前面的命令执行失败，<font color="#de7802">退出状态码非0</font>，则执行<code>exit 1</code>，立即退出当前<code>shell</code>脚本，并把退出码设为1，而退出码为1是表示非正常退出：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>cmd <span style="color:#f92672">||</span> exit <span style="color:#ae81ff">1</span>
 </span></span></code></pre></div><h1 id="-exec-rm--rf--">-exec rm -rf {} +</h1>
-<p>下面命令表示在当前目录下删掉<code>dSYM</code>或<code>ipa</code>外的所有文件。而<code>-exec rm -rf {} +</code>表示对匹配项逐个删除，且能处理带空格的文件名。其中的<code>-exec</code>表示对匹配到的文件执行一条命令，<code>{}</code>表示占位符，会被<code>find</code>替换成匹配到的路径替换，<code>+</code>表示把多个路径攒起来一次性传给命令：</p>
+<p>下面命令表示在当前目录下删掉除<code>dSYM</code>或<code>ipa</code>外的所有文件。而<code>-exec rm -rf {} +</code>表示对匹配项逐个删除，且能处理带空格的文件名。其中的<code>-exec</code>表示对匹配到的文件执行一条命令，<code>{}</code>表示占位符，会被<code>find</code>替换成匹配到的路径替换，<code>+</code>表示把多个路径攒起来一次性传递给<code>-exec</code>后面的命令：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>find <span style="color:#e6db74">&#34;</span>$build_path<span style="color:#e6db74">&#34;</span> -mindepth <span style="color:#ae81ff">1</span> -maxdepth <span style="color:#ae81ff">1</span> <span style="color:#ae81ff">\
 </span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  ! -name <span style="color:#e6db74">&#39;*.dSYM&#39;</span> ! -name <span style="color:#e6db74">&#39;*.ipa&#39;</span> <span style="color:#ae81ff">\
 </span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  -exec rm -rf <span style="color:#f92672">{}</span> +
 </span></span></code></pre></div><p>即<code>-exec rm -rf {} +</code>是把<code>find</code>找到的所有路径，一次性攒成一条<code>rm -rf path1 path2 ...</code>命令，一次性删掉。它比<code>-exec rm -rf {} \;</code>更高效，是<code>find</code>里批量删除的标准写法。因为<code>-exec rm -rf {} \;</code>会为<code>find</code>找到的每一个文件或目录，单独启动一次<code>rm</code>进程。</p>
-<p>如果查到的是上千个文件使用<code>-exec rm -rf {} +</code>也没有问题，可以放心使用。其实，「一次性传递」在表述上不够精确，它实际上是一个智能的“分批传递”机制，正是为了安全、高效地处理海量文件而设计的。</p>
-<p>操作系统确实对单次传给命令的参数总长度有上限，即<code>ARG_MAX</code>（值大小跟系统和版本有关系）。如果直接使用<code>rm -rf *.log</code>这样的通配符，当文件多到参数列表超限时，就会报<code>Argument list too long</code> 错误。</p>
-<p>但<code>find ... -exec ... {} +</code>的聪明之处在于，<code>find</code>在内部会自动处理这个限制。它并非真的把所有文件名都塞进一次<code>rm</code>调用里，而是：</p>
-<ol>
-<li>
-<p>将找到的文件名累积起来。</p>
-</li>
-<li>
-<p>在总长度即将达到 <code>ARG_MAX</code> 限制前，自动将它们分成一批，执行一次<code>rm -rf 文件1 文件2 ...</code>。</p>
-</li>
-<li>
-<p>然后清空累积，继续为下一批文件重复这个过程，直到所有文件处理完毕。</p>
-</li>
-</ol>
+<p>如果查到的是上千个文件使用<code>-exec rm -rf {} +</code>也没有问题。其实，「一次性传递」在表述上不够准确，它实际上是一个智能的“分批传递”机制，正是为了安全、高效地处理海量文件而设计的。</p>
+<p>操作系统<font color="#de7802">确实对单次传给命令的参数总长度有上限</font>，即<code>ARG_MAX</code>（它的值跟系统和版本有关系）。如果直接使用<code>rm -rf *.log</code>这样的通配符，当文件多到参数列表长度超限时，就会报<code>Argument list too long</code>错误。</p>
+<p>但<code>find ... -exec ... {} +</code>的聪明之处在于，<code>find</code>会在内部自动处理这个限制。它并非真的把所有文件名都塞进一次<code>rm</code>调用里，而是先将找到的文件名累积起来，接着在总长度即将达到<code>ARG_MAX</code>限制前，自动将它们分成一批，执行一次<code>rm -rf 文件1 文件2 ...</code>。最后，清空累积，继续为下一批文件重复这个过程，直到所有文件处理完毕。</p>
 <p>因此，即使有十万级的文件，它也只是会分成多个批次执行，而每个批次都在系统允许的安全范围内。所以，对于“上千个”这个量级，<code>find</code>的分批机制可以轻松应对。</p>
-<p>使用<code>-exec rm -rf {} +</code>的风险与文件数量无关，而是来自于<code>rm -rf</code>命令本身的破坏性。核心风险是可能误删，即<code>rm -rf</code>命令会无提示地递归强制删除。风险在于<code>find</code>找到的路径是否正确。如果<code>find</code>的起始路径或匹配条件写错，导致扫描到了错误的目录（例如根目录<code>/</code>或用户主目录<code>~</code>），那么<code>+</code>的高效率反而会更快地删除大量重要数据。</p>
+<p>使用<code>-exec rm -rf {} +</code>的风险与文件数量无关，而是来自<code>rm -rf</code>命令本身的破坏性。核心风险是可能误删，即<code>rm -rf</code>命令<font color="#de7802">可能会无提示地递归强制删除</font>。风险在于<code>find</code>找到的路径是否正确，如果<code>find</code>的起始路径或匹配条件写错，导致扫描到了错误的目录（例如根目录<code>/</code>或用户主目录<code>~</code>），那么<code>+</code>的高效率反而会更快地删除大量重要数据。</p>
 <h1 id="在podspec读取环境变量">在podspec读取环境变量</h1>
 <p>在<code>podspec</code>和<code>podfile</code>中怎么读取在<code>zshrc</code>配置文件中定义的<code>export use_simulator=1</code>变量的值？可以通过<code>ENV</code>来读取环境变量，不过读取到的是字符串值：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ruby" data-lang="ruby"><span style="display:flex;"><span><span style="color:#75715e"># Podfile</span>
@@ -1193,6 +1182,7 @@ code.has-jax {
 <p>或让<code>iframe</code>通过<code>window.parent.postMessage</code>通知主窗口，再由<code>Native</code>调用主窗口上的代理函数。</p>
 </li>
 </ul>
+<p>如果要看函数是否是全局的，可以在控制台执行<code>typeof window.funcName</code>，如果是确认为<code>&quot;function&quot;</code>，则说明挂载成功。</p>
 <h1 id="sed--i">sed -i</h1>
 <p>在<code>macOS</code>上执行<code>sed -i</code>后，出现错误提示<code>command a expects \ followed by text</code>。这个错误是<code>macOS</code>与<code>Linux</code>在<code>sed</code>语法上的典差异造成的。在<code>macOS</code>上预装的是<code>BSD</code>版<code>sed</code>，而<code>Linux</code>通常使用<code>GNU</code>版本的<code>sed</code>。在<code>macOS</code>上执行时需要在<code>sed i</code>后添加空格。</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>sed -i <span style="color:#e6db74">&#39;&#39;</span>
