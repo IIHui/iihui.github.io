@@ -241,7 +241,7 @@ code.has-jax {
     <i class="fa fa-file-word-o"></i>
 </span>
 <span class="post-meta-item-text">字数: </span>
-<span class="leancloud-visitors-count">23921</span>
+<span class="leancloud-visitors-count">23755</span>
 &nbsp; | &nbsp;
 <span class="post-meta-item-icon">
     <i class="fa fa-coffee"></i>
@@ -473,9 +473,14 @@ code.has-jax {
 <h1 id="cocoapods-cache">cocoapods cache</h1>
 <p>工具<code>cocoapods</code>的缓存分为两种，一种是<code>podspec</code>索引库缓存（每个<code>podspec</code>文件存储的是组件元信息）；另一种是组件下载缓存（组件压缩包缓存）。</p>
 <ul>
-<li><code>spec</code>索引库的存储位置为<code>~/.cocoapods/repos</code>，存放的是各个源的<code>podspec</code>索引文件（<code>CDN</code>模式现在不再完整拉取整个<code>repo</code>）。</li>
+<li><code>podspec</code>索引库的存储位置为<code>~/.cocoapods/repos</code>，存放的是各个源的<code>podspec</code>索引文件（<code>CDN</code>模式现在不再完整拉取整个<code>repo</code>）。</li>
 <li>下载的组件压缩包缓存的存储位置为<code>~/Library/Caches/CocoaPods</code>，命令<code>pod cache</code>管理的就是这个缓存。</li>
 </ul>
+<h2 id="podspec索引库">podspec索引库</h2>
+<p>索引库<code>podspec</code>保存了组件的版本信息。查看本地所有索引库源的命令为<code>pod repo list</code>，本地<code>repo</code>索引源的存储目录为<code>~/.cocoapods/repos/</code>。进入某个<code>repo</code>目录，可以使用如下命令查找组件的<code>podspec</code>文件：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span><span style="color:#75715e"># 在cocoapods官方源中查找Alamofire</span>
+</span></span><span style="display:flex;"><span>find ~/.cocoapods/repos/cocoapods -name <span style="color:#e6db74">&#34;Alamofire&#34;</span>
+</span></span></code></pre></div><p>需要注意的是从<code>CocoaPods 1.8</code>开始默认使用<code>CDN</code>模式，此时<code>~/.cocoapods/repos</code>目录很小，不是完整的仓库。即不会下载整个索引仓库，存放的只是少量按需下载的<code>podspec</code>缓存。</p>
 <h2 id="cache缓存">cache缓存</h2>
 <p>命令<code>pod cache</code>用于管理已经下载好的组件包缓存，而<code>pod repo</code>用于管理组件元信息索引库<code>podspec</code>。下面是查看某个组件包缓存的命令：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span><span style="color:#75715e"># 查看全部缓存</span>
@@ -515,7 +520,7 @@ code.has-jax {
 <p>首先<code>CocoaPods</code>从<code>podspec</code>拿到源码下载地址。然后到<code>~/Library/Caches/CocoaPods/Pods/Release/库名/版本号/</code>查找完整压缩包。如果命中缓存，就不再发起网络请求，直接从本地缓存压缩包解压到项目<code>Pods/</code>目录，这样能够极大加速<code>pod install/update</code>时间。</p>
 <p>如果未命中缓存：</p>
 <ul>
-<li>发起网络请求，从<code>podspec</code>中配置的远端下载组件压缩包。</li>
+<li>发起网络请求，从<code>podspec</code>中配置的地址下载组件压缩包。</li>
 <li>压缩包下载成功后，存放到上面的缓存目录保存。</li>
 <li>然后解压到项目<code>Pods</code>目录。</li>
 </ul>
@@ -533,7 +538,7 @@ code.has-jax {
 <li><code>pod</code>安装时：把缓存压缩包解压到<code>Sources</code>目录，再复制到项目<code>Pods</code>。</li>
 <li>安装结束，会清理<code>Sources</code>目录下的临时文件。真正持久缓存的是<code>Release/External</code>下面的压缩包，不是解压后的源码。</li>
 </ul>
-<p>在<code>~/Library/Caches/CocoaPods/Pods/Release</code>目录下，标准的<code>pod</code>组件（即从<code>CDN</code>或<code>cocoapods-art</code>仓库下载tar压缩包）， 命名规则为：<code>PodName/版本-文件哈希值/Source/</code>。<code>Source</code>文件夹<font color=red>存放的是解压完成后的组件包</font>，后续执行<code>pod install/update</code>时，如果命中缓存，则会直接复制这个目录到项目<code>Pods</code>，不再重新下载。</p>
+<p>在<code>~/Library/Caches/CocoaPods/Pods/Release</code>目录下，标准的<code>pod</code>组件（即从<code>CDN</code>或<code>cocoapods-art</code>仓库下载<code>tar</code>压缩包）， 命名规则为：<code>PodName/版本-文件哈希值/Source/</code>。目录<code>Source</code><font color=red>存放的是解压完成后的组件包</font>，后续执行<code>pod install/update</code>时，如果命中缓存，则会直接复制这个目录到项目<code>Pods</code>，不再触发下载。</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>~/Library/Caches/CocoaPods
 </span></span><span style="display:flex;"><span>├── Pods
 </span></span><span style="display:flex;"><span>│   ├── Release                 <span style="color:#75715e"># Release版本pod组件解压后的缓存</span>
@@ -541,7 +546,7 @@ code.has-jax {
 </span></span><span style="display:flex;"><span>│   └── External                <span style="color:#75715e"># git或自定义url拉取的pod（非release tar包）</span>
 </span></span><span style="display:flex;"><span>│       └── Pod名称/hash/
 </span></span><span style="display:flex;"><span>└── tmp                         <span style="color:#75715e"># 临时下载目录（未命中缓存的压缩包在这里）</span>
-</span></span></code></pre></div><p>目录<code>~/Library/Caches/CocoaPods/Pods/External</code>专门缓存非标准<code>Spec Release tar</code>包的<code>Pod</code>源码：也就是通过<code>Git</code>或自定义<code>HTTP URL</code>引入的依赖，不是从<code>spec</code>仓库（<code>CDN</code>或<code>cocoapods-art</code>）分发的<code>release</code>压缩包。即标准<code>release</code>包存<code>Release</code>目录；<code>git</code>或自定义<code>url</code>源码时存<code>External</code>目录，但<code>:path</code>本地<code>Pod</code>不会进这个缓存，因为它是直接读取本地文件夹。</p>
+</span></span></code></pre></div><p>目录<code>~/Library/Caches/CocoaPods/Pods/External</code>缓存非标准的<code>Pod</code>压缩包：也就是通过<code>git</code>或自定义<code>HTTP URL</code>引入的依赖，不是从标准<code>spec</code>仓库（<code>CDN</code>或<code>cocoapods-art</code>）分发的<code>release</code>压缩包。即标准<code>release</code>包存<code>Release</code>目录；<code>git</code>或自定义<code>url</code>源码时存<code>External</code>目录，但<code>:path</code>本地<code>Pod</code>不会进这个缓存，因为它是直接读取本地文件夹。</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span><span style="color:#75715e"># git仓库</span>
 </span></span><span style="display:flex;"><span>pod <span style="color:#e6db74">&#39;XXX&#39;</span>, :git <span style="color:#f92672">=</span>&gt; <span style="color:#e6db74">&#39;https://xxx.git&#39;</span>
 </span></span><span style="display:flex;"><span>pod <span style="color:#e6db74">&#39;XXX&#39;</span>, :git <span style="color:#f92672">=</span>&gt; <span style="color:#e6db74">&#39;https://xxx.git&#39;</span>, :tag <span style="color:#f92672">=</span>&gt; <span style="color:#e6db74">&#39;1.0.0&#39;</span>
@@ -552,27 +557,12 @@ code.has-jax {
 </span></span><span style="display:flex;"><span>pod <span style="color:#e6db74">&#39;XXX&#39;</span>, :http <span style="color:#f92672">=</span>&gt; <span style="color:#e6db74">&#39;https://xxx/custom-source.zip&#39;</span>
 </span></span></code></pre></div><p>目录<code>~/Library/Caches/CocoaPods/tmp</code>是一个临时目录，未命中缓存时，<code>tar</code>压缩包先下载到其下的<code>downloads</code>目录<code>~/Library/Caches/CocoaPods/tmp/downloads/</code>。</p>
 <ul>
-<li>
-<p>下载阶段：网络拉取<code>tar</code>包→存<code>tmp</code>临时文件（随机命名，<code>.tmp</code>后缀）</p>
-</li>
-<li>
-<p>校验阶段：下载完成后校验<code>sha256</code>哈希。若校验成功后，解压到<code>Pods/Release/xxx</code>永久缓存，否则直接删除<code>tmp</code>临时文件。</p>
-</li>
-<li>
-<p>异常场景：网络中断、<code>pod</code>命令<code>ctrl+c</code>中断，<code>tmp</code>目录里会残留未完成的压缩包碎片。</p>
-</li>
-<li>
-<p>下载成功后，tmp里的原始tar压缩包会被删除，只保留解压后的源码在<code>Release</code>目录下。</p>
-</li>
+<li>下载阶段：网络拉取<code>tar</code>包→存<code>tmp</code>临时文件（随机命名，<code>.tmp</code>后缀）</li>
+<li>校验阶段：下载完成后校验<code>sha256</code>哈希。若校验成功后，解压到<code>Pods/Release/xxx</code>永久缓存，否则直接删除<code>tmp</code>临时文件。</li>
+<li>异常场景：网络中断、<code>pod</code>命令<code>ctrl+c</code>中断，<code>tmp</code>目录里会残留未完成的压缩包碎片。</li>
+<li>下载成功后，tmp里的原始tar压缩包会被删除，只保留解压后的源码在<code>Release</code>目录下。</li>
 </ul>
 <p>需要注意的是<code>CocoaPods</code>不会长期保存<code>tar</code>压缩包，永久缓存的是解压后的源码文件夹，不是压缩包本身。补充：很多人误以为<code>Release</code>目录存<code>tar</code>包，其实<code>Release</code>只存解压源码，原始<code>tar</code>包只短暂存在<code>tmp</code>。</p>
-<h2 id="podspec索引库">podspec索引库</h2>
-<p>索引库保存了组件版本信息、<code>podspec</code>描述文件（<code>pod search</code> 依赖的索引）。查看本地所有<code>spec</code>索引库源的命令为<code>pod repo list</code>，本地<code>repo</code>索引源的存储目录为<code>~/.cocoapods/repos/</code>。进入某个<code>repo</code>目录，可以使用如下命令查找组件的<code>podspec</code>文件：</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span><span style="color:#75715e"># 在cocoapods官方源中查找Alamofire</span>
-</span></span><span style="display:flex;"><span>find ~/.cocoapods/repos/cocoapods -name <span style="color:#e6db74">&#34;Alamofire&#34;</span>
-</span></span></code></pre></div><p>需要注意的是<code>CocoaPods 1.8+</code>开始默认使用<code>CDN</code>模式，此时<code>~/.cocoapods/repos</code>目录很小，不是完整的<code>spce</code>仓库，不会完整下载整个<code>Specs</code>仓库，只是少量按需下载的<code>podspec</code>缓存。</p>
-<h2 id="搜索索引缓存">搜索索引缓存</h2>
-<p>命令<code>pod search</code>使用的搜索索引缓存文件，存放在<code>~/Library/Caches/CocoaPods/search_index.json</code>。直接打开这个<code>json</code>可以查看本地搜索索引缓存。 如果搜不到新库，可以删除该文件，重新执行<code>pod search xxx</code>重新生成索引缓存。</p>
 <p>命令<code>pod update</code>完整拉取流程分两步，第一步是拉索引，第二步是拉源码。使用<code>pod update</code>时会忽略<code>Podfile.lock</code>，去源里查找每个<code>pod</code>允许范围内的最新版本（<code>pod 'xxx', '~&gt; 2.0'</code>），而不是沿用<code>podfile.lock</code>里的固定版本。</p>
 <p>1、先访问<code>Podfile</code>配置的<code>spec</code>源（<code>CDN/git</code>私有源，获取最新<code>podspec</code>索引（版本信息）。</p>
 <p>2、根据<code>podspec</code>里面记录的源码地址下载源码，优先使用本地源码缓存。</p>
@@ -1415,13 +1405,12 @@ code.has-jax {
     <li><a href="#m1-imac-闪屏">M1 iMac 闪屏</a></li>
     <li><a href="#cocoapods-cache">cocoapods cache</a>
       <ul>
+        <li><a href="#podspec索引库">podspec索引库</a></li>
         <li><a href="#cache缓存">cache缓存</a>
           <ul>
             <li><a href="#作用机制">作用机制</a></li>
           </ul>
         </li>
-        <li><a href="#podspec索引库">podspec索引库</a></li>
-        <li><a href="#搜索索引缓存">搜索索引缓存</a></li>
       </ul>
     </li>
     <li><a href="#查看podspec文件">查看podspec文件</a></li>
