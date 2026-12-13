@@ -93,10 +93,12 @@ Error loading required libraries. If there is an ongoing installation please wai
 安装Xcode时会往/Library/Developer/PrivateFrameworks/目录下放置CoreDevice.framework。如果这里残留了高版本的CoreDevice，它会强行要求新的Mercury符号。简单的解决方案是先关闭Xcode、simulator、xcodebuild：
 pkill -9 Xcode Simulator xcodebuild 接着移除CoreDevice，然后再重新打开Xcode，此时Xcode会尝试重新部署一份和自身配套的CoreDevice，不再出现闪退。可以使用如下命令删除高版本的CoreDevice:
 sudo rm -rf /Library/Developer/PrivateFrameworks/CoreDevice.framework M1 iMac 闪屏 使用M1 iMac 2021款出现了随温度升高出现闪烁和横向条纹，关机冷却后正常，用一会又会出现闪屏。如果苹果开机诊断界面也闪屏，基本就能断定硬件故障。
- 断电静置关机→拔掉电源线，等待3~5分钟，重新插电开机，释放残余供电。 显示器设置调整系统设置→显示器。  关闭自动亮度、原彩显示 (True Tone)。 关闭夜览。 降低屏幕亮度，部分低亮度下的PWM闪烁会缓解。 辅助功能→显示：打开减弱动态效果、降低透明度。    cocoapods cache 工具cocoapods的缓存分为两种，一种是podspec索引库缓存（每个podspec文件存储的是组件元信息）；另一种是源码下载缓存（组件源码的压缩包缓存）。
+ 断电静置关机→拔掉电源线，等待3~5分钟，重新插电开机，释放残余供电。 显示器设置调整系统设置→显示器。  关闭自动亮度、原彩显示 (True Tone)。 关闭夜览。 降低屏幕亮度，部分低亮度下的PWM闪烁会缓解。 辅助功能→显示：打开减弱动态效果、降低透明度。    cocoapods cache 工具cocoapods的缓存分为两种，一种是podspec索引库缓存（每个podspec文件存储的是组件元信息）；另一种是组件下载缓存（组件压缩包缓存）。
  spec索引库的存储位置为~/.cocoapods/repos，存放的是各个源的podspec索引文件（CDN模式现在不再完整拉取整个repo）。 下载的组件压缩包缓存的存储位置为~/Library/Caches/CocoaPods，命令pod cache管理的就是这个缓存。  cache缓存 命令pod cache用于管理已经下载好的组件包缓存，而pod repo用于管理组件元信息索引库podspec。下面是查看某个组件包缓存的命令：
-# 查看全部缓存 pod cache list  # 只查看指定组件，比如Alamofire pod cache list Alamofire  # 简短输出，只打印缓存相对路径 pod cache list Alamofire --short  # 删除指定组件压缩包缓存 pod cache clean Alamofire  # 清空全部压缩包缓存 pod cache clean --all 作用机制 缓存包存储~/Library/Caches/CocoaPods的这个目录只缓存已经下载完成的组件压缩包（podspec索引是在~/.cocoapods/repos目录下）。 普通CDN源、cocoapods-art私有制品源，缓存逻辑完全一致，只是下载的源地址不同。
-~/Library/Caches/CocoaPods ├─ Pods │ ├─ Release # 正式release版本的pod源码缓存 │ │ └─ 库名/版本-hash/xxx.zip │ └─ External # git分支/commit源码（pod指定git、branch、commit情况） ├─ Sources # 临时解压目录（pod安装过程临时用，执行完一般清理） └─ ...其他临时文件 首先CocoaPods从podspec拿到源码下载地址。然后到~/Library/Caches/CocoaPods/Pods/Release/库名/版本号/查找完整压缩包。如果命中缓存，就不再发起网络请求，直接从本地缓存压缩包解压到项目Pods/目录，这样能够极大加速pod install/update时间。
+# 查看全部缓存 pod cache list  # 只查看指定组件，比如Alamofire pod cache list Alamofire  # 简短输出，只打印缓存相对路径 pod cache list Alamofire --short  # 删除指定组件压缩包缓存 pod cache clean Alamofire  # 清空全部压缩包缓存 pod cache clean --all 作用机制 缓存包默认存储在~/Library/Caches/CocoaPods这个目录。该目录内部根据Pod来源类型进行了清晰的组织，一个典型的目录结构如下：
+~/Library/Caches/CocoaPods/ ├── Pods/ │ ├── Release/ # 存放从官方Specs仓库发布的Pod │ │ └── &amp;lt;Pod名称&amp;gt;/ │ │ └── &amp;lt;版本号&amp;gt;-&amp;lt;哈希&amp;gt;/ # 特定版本的Pod源码 │ └── External/ # 存放来自外部源（git, path等）的Pod │ └── &amp;lt;Pod名称&amp;gt;/ │ └── &amp;lt;标识符&amp;gt;/ # 特定外部Pod的源码 ├── Specs/ │ ├── Release/ # 存放Release类型Pod的podspec文件 │ │ └── &amp;lt;Pod名称&amp;gt;/ │ │ └── &amp;lt;版本号&amp;gt;.podspec.json │ └── External/ # 存放External类型Pod的podspec文件 │ └── &amp;lt;Pod名称&amp;gt;/ │ └── &amp;lt;标识符&amp;gt;.podspec.json └── VERSION # 记录缓存格式版本的元数据文件 上面目录只缓存已经下载完成的组件压缩包。普通CDN源、cocoapods-art私有制品源，缓存逻辑完全一致，只是下载的源地址不同。目录Pods是缓存的核心，它存放着下载的Pod组件源码或二进制文件。其下的目录Release存放的是从CocoaPods官方Specs仓库（Trunk）发布的公有Pod的下载内容。而其下的External存放的是通过Podfile中:git, :path, :podspec等方式引入的外部Pod的下载内容。
+而Specs/目录是Pods/目录的索引”，存放着与缓存Pod对应的.podspec.json文件，记录了Pod的版本、源文件地址、依赖等元数据。其下的Release/目录与Pods/Release/对应，存放公开发布Pod的spec文件。而其下的External目录与Pods/External/对应，存放外部Pod的spec文件。
+首先CocoaPods从podspec拿到源码下载地址。然后到~/Library/Caches/CocoaPods/Pods/Release/库名/版本号/查找完整压缩包。如果命中缓存，就不再发起网络请求，直接从本地缓存压缩包解压到项目Pods/目录，这样能够极大加速pod install/update时间。
 如果未命中缓存：
  发起网络请求，从podspec中配置的远端下载组件压缩包。 压缩包下载成功后，存放到上面的缓存目录保存。 然后解压到项目Pods目录。  缓存的生命周期:
  不会自动过期：组件一旦下载成功，将永久保存在本地，CocoaPods不会自动清理。 不管删除项目、删除Pods目录，缓存压缩包依然保留。 只有手动清理才会删除已下载的缓存压缩包。  # 删除指定库缓存 pod cache clean xxx # 清空全部压缩包缓存 pod cache clean --all 但需要注意的是，目录~/Library/Caches/CocoaPods/Sources下仅是临时解压目录：
@@ -113,7 +115,7 @@ podspec索引库 索引库保存了组件版本信息、podspec描述文件（po
 搜索索引缓存 命令pod search使用的搜索索引缓存文件，存放在~/Library/Caches/CocoaPods/search_index.json。直接打开这个json可以查看本地搜索索引缓存。 如果搜不到新库，可以删除该文件，重新执行pod search xxx重新生成索引缓存。
 命令pod update完整拉取流程分两步，第一步是拉索引，第二步是拉源码。使用pod update时会忽略Podfile.lock，去源里查找每个pod允许范围内的最新版本（pod &#39;xxx&#39;, &#39;~&amp;gt; 2.0&#39;），而不是沿用podfile.lock里的固定版本。
 1、先访问Podfile配置的spec源（CDN/git私有源，获取最新podspec索引（版本信息）。
-2、根据podspec里面记录的源码地址去下载源码，优先使用本地源码缓存。
+2、根据podspec里面记录的源码地址下载源码，优先使用本地源码缓存。
 3、最后更新Podfile.lock和Pods目录。
 查看podspec文件 使用cat命令查看当前目录下第一个podspec文件内容：
 cat &amp;#34;$(ls -t *.podspec | head -n 1)&amp;#34;  ls -t *.podspec：列出当前目录下所有.podspec文件，并按修改时间从新到旧排序。 head -n 1：取排序后的第一个，也就是最新修改的那个。 $(...)：把结果作为cat的参数。 加双引号是为了兼容文件名中有空格的情况。  如果要的是最旧的第一个用：
