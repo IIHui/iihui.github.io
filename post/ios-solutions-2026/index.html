@@ -241,7 +241,7 @@ code.has-jax {
     <i class="fa fa-file-word-o"></i>
 </span>
 <span class="post-meta-item-text">字数: </span>
-<span class="leancloud-visitors-count">23524</span>
+<span class="leancloud-visitors-count">23522</span>
 &nbsp; | &nbsp;
 <span class="post-meta-item-icon">
     <i class="fa fa-coffee"></i>
@@ -345,7 +345,7 @@ code.has-jax {
 </span></span><span style="display:flex;"><span>/Applications/PyCharm.app/Contents/plugins/python-ce/helpers/debugpy/_vendored/pydevd/pydevd_attach_to_process
 </span></span></code></pre></div><p>到这里便看到了曙光，打开第一个目录后发现确实没有<code>attach.dylib</code>文件。尝试将第二个目录下的<code>attach.dylib</code>文件复制到第一个目录下，然后重启<code>PyCharm</code>，接着使用<code>debugpy</code>模式调试时正常了。最后，验证关机重启后调试也正常。至此，该问题完美解决😎。</p>
 <h1 id="module-has-a-minimum-deployment-target">module has a minimum deployment target</h1>
-<p>已经将工程和所有组件的<code>IPHONEOS_DEPLOYMENT_TARGET</code>设置为<code>15.0</code>，但还是出现下面编译错误。这个错误的意思是该组件是为<code>iOS 13</code>以上系统构建的，但其依赖的子组件<code>SnapKit</code>却要求支持的最低版本为<code>iOS 15</code>，即产生了冲突，出现编译错误：</p>
+<p>已经将工程和所有组件的<code>IPHONEOS_DEPLOYMENT_TARGET</code>设置为<code>15.0</code>，但还是出现下面编译错误。这个错误的意思是该组件是为<code>iOS 13</code>以上系统构建的，但其依赖的子组件<code>SnapKit</code>却要求支持的最低版本为<code>iOS 15</code>，即产生了版本冲突，出现编译错误：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>/Users/zzz/Downloads/xxx/Pods/yyy/yyy.framework/Modules/yyy.swiftmodule/arm64-apple-ios.private.swiftinterface:15:8: error: compiling <span style="color:#66d9ef">for</span> iOS 13.0, but module <span style="color:#e6db74">&#39;SnapKit&#39;</span> has a minimum deployment target of iOS 15.0: /Users/zzz/Library/Developer/Xcode/DerivedData/xxx-azqctlzpgaeickagenhyzsakerkn/Build/Products/Debug-iphoneos/SnapKit/SnapKit.framework/Modules/SnapKit.swiftmodule/arm64-apple-ios.swiftmodule
 </span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">13</span> | import MobileCoreServices
 </span></span><span style="display:flex;"><span>  <span style="color:#ae81ff">14</span> | import Photos
@@ -358,7 +358,7 @@ code.has-jax {
 <li>这两者同时存在，且依赖的组件（<code>SnapKit</code>）不支持<code>13.0</code>时，编译就直接终止并报错。</li>
 </ul>
 <img src="https://files.seeusercontent.com/2026/09/09/fAp0/2026-09-09_22-17-46.png" alt="2026-09-09_22-17-46" style="zoom:67%;" />
-<p>解决该问题的临时方案是将出现冲突的二进制<code>framework</code>的<code>Mudules</code>目录下<code>arm64-apple-ios.private.swiftinterface</code>和<code>arm64-apple-ios.swiftinterface</code>文件中的<code>ios13.0</code>修改为<code>ios15.0</code>。此时，编译器读取该<code>Framework</code>的编译标志时，发现它也是<code>15.0</code>，和<code>SnapKit</code>要求的<code>15.0</code>一致，冲突消失，编译通过。</p>
+<p>临时方案是将出现冲突的二进制<code>framework</code>的<code>Mudules</code>目录下<code>arm64-apple-ios.private.swiftinterface</code>和<code>arm64-apple-ios.swiftinterface</code>文件中的<code>ios13.0</code>修改为<code>ios15.0</code>。此时，编译器读取该<code>Framework</code>的编译标志时，发现它也是<code>15.0</code>，和<code>SnapKit</code>要求的<code>15.0</code>一致，冲突消失，编译通过。</p>
 <img src="https://files.seeusercontent.com/2026/09/09/3lJa/2026-09-09_22-19-05.png" alt="2026-09-09_22-19-05" style="zoom:67%;" />
 <ul>
 <li><code>arm64-apple-ios.swiftinterface</code>：这是该<code>Framework</code>公共API的纯文本接口文件。由于Swift语言本身没有固定的ABI（二进制接口），编译器不能像OC那样直接读取<code>.h</code>头文件来链接。<code>Xcode</code>使用这个文本文件来理解该<code>Framework</code>有哪些类、方法和属性，而<font color="#de7802">无需依赖原始的源代码</font>。</li>
@@ -394,7 +394,7 @@ code.has-jax {
 </ol>
 <p>改完之后：编译器读取该<code>Framework</code>的标志时，发现它也是<code>15.0</code>，和<code>SnapKit</code>要求的<code>15.0</code>一致，冲突消失，编译通过。</p>
 <h1 id="xcode-27-crash">Xcode 27 crash</h1>
-<p>在<code>MacBook Air</code>安装完<code>Xcode 27 RC 1</code>打开后出现闪退，使用<code>App Cleaner &amp; Uninstaller</code>卸载重装后还是出现闪退，部分崩溃日志如下所示：</p>
+<p>在<code>MacBook Air</code>安装完<code>Xcode 27 RC 1</code>打开后出现闪退，使用<code>App Cleaner &amp; Uninstaller</code>卸载重装后还是出现闪退，崩溃日志的部分内容如下所示：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>Process:             Xcode <span style="color:#f92672">[</span>2604<span style="color:#f92672">]</span>
 </span></span><span style="display:flex;"><span>Path:                /Applications/Xcode.app/Contents/MacOS/Xcode
 </span></span><span style="display:flex;"><span>Identifier:          com.apple.dt.Xcode
@@ -443,7 +443,7 @@ code.has-jax {
 </span></span><span style="display:flex;"><span>0x18e159000 -        0x18e165b3b libsystem_pthread.dylib <span style="color:#f92672">(</span>*<span style="color:#f92672">)</span> &lt;a373f0b0-9880-326a-88b4-dd8be4e33072&gt; /usr/lib/system/libsystem_pthread.dylib
 </span></span><span style="display:flex;"><span>0x18dfed000 -        0x18e06e1e7 libsystem_c.dylib <span style="color:#f92672">(</span>*<span style="color:#f92672">)</span> &lt;d77ceb62-aff6-3cec-ba9b-4f057fbe2eb5&gt; /usr/lib/system/libsystem_c.dylib
 </span></span><span style="display:flex;"><span>0x18dd74000 -        0x18de274ff dyld <span style="color:#f92672">(</span>*<span style="color:#f92672">)</span> &lt;74e52480-c2bd-3c8d-812d-95fe2b74a096&gt; /usr/lib/dyld
-</span></span></code></pre></div><p>从日志上来看像是加载<code>MIL/MLAssetIO</code>等AI模型框架出现的异常。尝试在命令行使用<code>env IDEDisableMIL=1 open /Applications/Xcode.app</code>命令启动<code>Xcode</code>，依然出现闪退。接着，尝试清理缓存，打开<code>Xcode</code>还是出现启动闪退：</p>
+</span></span></code></pre></div><p>从日志上来看像是加载<code>MIL/MLAssetIO</code>等框架出现异常。尝试在命令行使用<code>env IDEDisableMIL=1 open /Applications/Xcode.app</code>命令启动<code>Xcode</code>，依然出现闪退。接着，尝试清理缓存，打开<code>Xcode</code>还是出现启动闪退：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>rm -rf ~/Library/Developer/Xcode/DerivedData
 </span></span><span style="display:flex;"><span>rm -rf ~/Library/Caches/com.apple.dt.Xcode
 </span></span><span style="display:flex;"><span>rm -rf ~/Library/Preferences/com.apple.dt.Xcode.plist
@@ -451,12 +451,12 @@ code.has-jax {
 </span></span><span style="display:flex;"><span>rm -rf ~/Library/Application<span style="color:#ae81ff">\ </span>Support/com.apple.dt.Xcode
 </span></span><span style="display:flex;"><span>rm -rf ~/Library/Saved<span style="color:#ae81ff">\ </span>Application<span style="color:#ae81ff">\ </span>State/com.apple.dt.Xcode.savedState
 </span></span></code></pre></div><p>尝试在命令行使用<code>/Applications/Xcode.app/Contents/MacOS/Xcode</code>打开<code>Xcode</code>，还是出现错误，但此时的错误信息已经不一样了，具体信息如下：</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>Error loading required libraries. If there is an ongoing installation please wait for it to complete. Otherwise reinstall. (dlopen(@rpath/Frameworks/libIDEApplicationLoader.dylib, 0x0001): Symbol not found: _XPCTypeBool   Referenced from: &lt;9AE16A95-2414-31C4-BB7F-672E0C9AE66B&gt; /Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/CoreDevice   Expected in:     &lt;781B8B5D-634D-3B6B-82FB-9080774ECF61&gt; /Library/Apple/System/Library/PrivateFrameworks/Mercury.framework/Versions/A/Mercury) zsh: abort      /Applications/Xcode.app/Contents/MacOS/Xcode
-</span></span></code></pre></div><p>上面报错是因为<code>macOS</code>系统自带的<code>Mercury.framework</code>版本太低，低版本缺少符号<code>_XPCTypeBool</code>。<code>CoreDevice</code>框架依赖这个符号，<code>dlopen</code>加载库直接失败而导致<code>Xcode main</code>阶段<code>abort</code>闪退。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>Error loading required libraries. If there is an ongoing installation please wait <span style="color:#66d9ef">for</span> it to complete. Otherwise reinstall. <span style="color:#f92672">(</span>dlopen<span style="color:#f92672">(</span>@rpath/Frameworks/libIDEApplicationLoader.dylib, 0x0001<span style="color:#f92672">)</span>: Symbol not found: _XPCTypeBool   Referenced from: &lt;9AE16A95-2414-31C4-BB7F-672E0C9AE66B&gt; /Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/CoreDevice   Expected in:     &lt;781B8B5D-634D-3B6B-82FB-9080774ECF61&gt; /Library/Apple/System/Library/PrivateFrameworks/Mercury.framework/Versions/A/Mercury<span style="color:#f92672">)</span> zsh: abort      /Applications/Xcode.app/Contents/MacOS/Xcode
+</span></span></code></pre></div><p>出现上面报错是因为<code>macOS</code>系统自带的<code>Mercury.framework</code>版本太低，低版本缺少符号<code>_XPCTypeBool</code>。<code>CoreDevice</code>框架依赖这个符号，<code>dlopen</code>加载库直接失败而导致<code>Xcode main</code>阶段<code>abort</code>闪退。</p>
 <p>需要注意的是，上面这个报错不是<code>Xcode.app</code>包里的文件损坏，是系统私有框架版本不匹配。 <code>Xcode 27A266a</code>预览版要求比<code>macOS 26.6.2</code>更新系统版本，因为系统<code>Mercury.framework</code>缺少新的<code>XPC</code>符号。此时可以升级<code>mac OS beta</code>版本，但升级需要的时间比较长。</p>
-<p>安装<code>Xcode</code>时会往<code>/Library/Developer/PrivateFrameworks/</code>放置<code>CoreDevice.framework</code>。如果这里残留了高版本的<code>CoreDevice</code>，它会强行要求新的<code>Mercury</code>符号。简单的解决方案是先关闭所有<code>Xcode、simulator、xcodebuild</code>：</p>
+<p>安装<code>Xcode</code>时会往<code>/Library/Developer/PrivateFrameworks/</code>目录下放置<code>CoreDevice.framework</code>。如果这里残留了高版本的<code>CoreDevice</code>，它会强行要求新的<code>Mercury</code>符号。简单的解决方案是先关闭所有<code>Xcode、simulator、xcodebuild</code>：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>pkill -9 Xcode Simulator xcodebuild
-</span></span></code></pre></div><p>接着移除这个高版本<code>CoreDevice</code>，然后再重新打开<code>Xcode</code>，此时<code>Xcode</code>会尝试<font color="#de7802">重新部署一份和自身配套的</font> <code>CoreDevice</code>，就不再出现闪退了。使用如下命令可以删除高版本的<code>CoreDevice</code>:</p>
+</span></span></code></pre></div><p>接着移除这个高版本<code>CoreDevice</code>，然后再重新打开<code>Xcode</code>，此时<code>Xcode</code>会尝试<font color="#de7802">重新部署一份和自身配套的</font> <code>CoreDevice</code>，就不再出现闪退了。可以使用如下命令删除高版本的<code>CoreDevice</code>:</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>sudo rm -rf /Library/Developer/PrivateFrameworks/CoreDevice.framework
 </span></span></code></pre></div><h1 id="m1-imac-闪屏">M1 iMac 闪屏</h1>
 <p>使用<code>M1 iMac 2021</code>款有屏幕排线或液晶硬件通病，表现为随温度升高出现闪烁、横向条纹，冷机正常，用一会就闪。如果苹果开机诊断界面也闪屏，基本就是硬件故障，软件修不好。</p>
@@ -702,8 +702,8 @@ code.has-jax {
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>Provisioning profile <span style="color:#e6db74">&#34;xxx_development&#34;</span> doesn<span style="color:#960050;background-color:#1e0010">&#39;</span>t support the Network Extensions capability.
 </span></span></code></pre></div><p>按照提示，虽然在主工程对应<code>target</code>中的<code>Capability</code>面板中关闭了网络相关的权限，但重新编译时还是出现相同的编译错误。</p>
 <p>这是因为<code>Capabilities</code>面板修改的是可视化入口，真正决定签名权限的是<code>entitlements</code>文件中的配置。因此，需要打开这个<code>target</code>对应的<code>entitlements</code>文件，然后删除<code>networkextension</code>条目即可。</p>
-<h1 id="a转为xcframework">.a转为xcframework</h1>
-<p>下面是一段将<code>.a</code>文件转成<code>xcframework</code>的<code>shell</code>代码:</p>
+<h1 id="将a转xcframework">将.a转xcframework</h1>
+<p>下面是一段<code>shell</code>脚本将<code>.a</code>文件转成<code>xcframework</code>:</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span><span style="color:#75715e">#!/bin/bash
 </span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>set -e
 </span></span><span style="display:flex;"><span>
@@ -1420,7 +1420,7 @@ code.has-jax {
     <li><a href="#tar打包">tar打包</a></li>
     <li><a href="#sqlcipher冲突">sqlcipher冲突</a></li>
     <li><a href="#doesnt-support-network-extensions">doesn&rsquo;t support Network Extensions</a></li>
-    <li><a href="#a转为xcframework">.a转为xcframework</a></li>
+    <li><a href="#将a转xcframework">将.a转xcframework</a></li>
     <li><a href="#xcframework_converter">xcframework_converter</a></li>
     <li><a href="#include-zlibh">include &ldquo;zlib.h&rdquo;</a></li>
     <li><a href="#ios版本判断">iOS版本判断</a></li>
