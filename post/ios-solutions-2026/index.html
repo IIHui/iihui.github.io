@@ -241,7 +241,7 @@ code.has-jax {
     <i class="fa fa-file-word-o"></i>
 </span>
 <span class="post-meta-item-text">字数: </span>
-<span class="leancloud-visitors-count">23470</span>
+<span class="leancloud-visitors-count">23436</span>
 &nbsp; | &nbsp;
 <span class="post-meta-item-icon">
     <i class="fa fa-coffee"></i>
@@ -394,7 +394,7 @@ code.has-jax {
 </ol>
 <p>改完保存后，编译器读取<code>Framework A</code>的标志时，发现它也是针对<code>15.0</code>，和<code>SnapKit</code>要求的<code>15.0</code>一致，冲突消失，编译通过。</p>
 <h1 id="xcode-27-crash">Xcode 27 crash</h1>
-<p>在<code>MacBook Air</code>安装完<code>Xcode 27 RC 1</code>打开后出现闪退，使用<code>App Cleaner &amp; Uninstaller</code>卸载重装后还是出现闪退，崩溃日志的部分内容如下所示：</p>
+<p>在<code>MacBook Air</code>安装<code>Xcode 27 RC 1</code>打开后出现闪退。使用<code>App Cleaner &amp; Uninstaller</code>先卸载，再重装后还是出现闪退，崩溃日志的部分内容如下所示：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>Process:             Xcode <span style="color:#f92672">[</span>2604<span style="color:#f92672">]</span>
 </span></span><span style="display:flex;"><span>Path:                /Applications/Xcode.app/Contents/MacOS/Xcode
 </span></span><span style="display:flex;"><span>Identifier:          com.apple.dt.Xcode
@@ -406,8 +406,6 @@ code.has-jax {
 </span></span><span style="display:flex;"><span>User ID:             <span style="color:#ae81ff">501</span>
 </span></span><span style="display:flex;"><span>Date/Time:           2026-09-13 11:32:21.1947 +0800
 </span></span><span style="display:flex;"><span>Launch Time:         2026-09-13 11:32:20.2382 +0800
-</span></span><span style="display:flex;"><span>OS Version:          macOS 26.6.2 <span style="color:#f92672">(</span>25G83<span style="color:#f92672">)</span>
-</span></span><span style="display:flex;"><span>Release Type:        User
 </span></span><span style="display:flex;"><span>Time Awake Since Boot: <span style="color:#ae81ff">1500</span> seconds
 </span></span><span style="display:flex;"><span>Time Since Wake:       <span style="color:#ae81ff">323</span> seconds
 </span></span><span style="display:flex;"><span>System Integrity Protection: enabled
@@ -447,36 +445,38 @@ code.has-jax {
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>rm -rf ~/Library/Developer/Xcode/DerivedData
 </span></span><span style="display:flex;"><span>rm -rf ~/Library/Caches/com.apple.dt.Xcode
 </span></span><span style="display:flex;"><span>rm -rf ~/Library/Preferences/com.apple.dt.Xcode.plist
+</span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#75715e"># 删除Xcode的保存窗口/工作区状态</span>
 </span></span><span style="display:flex;"><span>rm -rf ~/Library/Application<span style="color:#ae81ff">\ </span>Support/com.apple.dt.Xcode
 </span></span><span style="display:flex;"><span>rm -rf ~/Library/Saved<span style="color:#ae81ff">\ </span>Application<span style="color:#ae81ff">\ </span>State/com.apple.dt.Xcode.savedState
-</span></span></code></pre></div><p>尝试在命令行使用<code>/Applications/Xcode.app/Contents/MacOS/Xcode</code>打开<code>Xcode</code>，还是出现错误，但此时的错误信息已经不一样了，具体信息如下：</p>
+</span></span></code></pre></div><p>尝试在命令行使用<code>/Applications/Xcode.app/Contents/MacOS/Xcode</code>打开<code>Xcode</code>后还是出现闪退。但此时的错误信息已经不一样了，具体信息如下：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>Error loading required libraries. If there is an ongoing installation please wait <span style="color:#66d9ef">for</span> it to complete. Otherwise reinstall. <span style="color:#f92672">(</span>dlopen<span style="color:#f92672">(</span>@rpath/Frameworks/libIDEApplicationLoader.dylib, 0x0001<span style="color:#f92672">)</span>: Symbol not found: _XPCTypeBool   Referenced from: &lt;9AE16A95-2414-31C4-BB7F-672E0C9AE66B&gt; /Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/CoreDevice   Expected in:     &lt;781B8B5D-634D-3B6B-82FB-9080774ECF61&gt; /Library/Apple/System/Library/PrivateFrameworks/Mercury.framework/Versions/A/Mercury<span style="color:#f92672">)</span> zsh: abort      /Applications/Xcode.app/Contents/MacOS/Xcode
-</span></span></code></pre></div><p>出现上面报错是因为<code>macOS</code>系统自带的<code>Mercury.framework</code>版本太低，低版本缺少符号<code>_XPCTypeBool</code>。<code>CoreDevice</code>框架依赖这个符号，<code>dlopen</code>加载库直接失败而导致<code>Xcode main</code>阶段<code>abort</code>闪退。</p>
-<p>需要注意的是，上面这个报错不是<code>Xcode.app</code>包里的文件损坏，是系统私有框架版本不匹配。 <code>Xcode 27A266a</code>预览版要求比<code>macOS 26.6.2</code>更新系统版本，因为系统<code>Mercury.framework</code>缺少新的<code>XPC</code>符号。此时可以升级<code>mac OS beta</code>版本，但升级需要的时间比较长。</p>
-<p>安装<code>Xcode</code>时会往<code>/Library/Developer/PrivateFrameworks/</code>目录下放置<code>CoreDevice.framework</code>。如果这里残留了高版本的<code>CoreDevice</code>，它会强行要求新的<code>Mercury</code>符号。简单的解决方案是先关闭所有<code>Xcode、simulator、xcodebuild</code>：</p>
+</span></span></code></pre></div><p>出现上面错误是因为<code>macOS</code>系统自带的<code>Mercury.framework</code>版本太低，缺少符号<code>_XPCTypeBool</code>。但<code>CoreDevice</code>框架依赖这个符号，所以<code>dlopen</code>加载库失败导致闪退。</p>
+<p>需要注意的是，上面错误并不是<code>Xcode.app</code>里的文件损坏，而是系统私有框架版本不匹配。 预览版<code>Xcode 27A266a</code>要求更新版本的系统，因为当前系统<code>Mercury.framework</code>缺少新的<code>XPC</code>符号。此时可以升级<code>mac OS</code>版本，但升级需要的时间比较长。</p>
+<p>安装<code>Xcode</code>时会往<code>/Library/Developer/PrivateFrameworks/</code>目录下放置<code>CoreDevice.framework</code>。如果这里残留了高版本的<code>CoreDevice</code>，它会强行要求新的<code>Mercury</code>符号。简单的解决方案是先关闭<code>Xcode、simulator、xcodebuild</code>：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>pkill -9 Xcode Simulator xcodebuild
-</span></span></code></pre></div><p>接着移除这个高版本<code>CoreDevice</code>，然后再重新打开<code>Xcode</code>，此时<code>Xcode</code>会尝试<font color="#de7802">重新部署一份和自身配套的</font> <code>CoreDevice</code>，就不再出现闪退了。可以使用如下命令删除高版本的<code>CoreDevice</code>:</p>
+</span></span></code></pre></div><p>接着移除<code>CoreDevice</code>，然后再重新打开<code>Xcode</code>，此时<code>Xcode</code>会<font color="#de7802">尝试重新部署一份和自身配套的</font><code>CoreDevice</code>，不再出现闪退。可以使用如下命令删除高版本的<code>CoreDevice</code>:</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>sudo rm -rf /Library/Developer/PrivateFrameworks/CoreDevice.framework
 </span></span></code></pre></div><h1 id="m1-imac-闪屏">M1 iMac 闪屏</h1>
-<p>使用<code>M1 iMac 2021</code>款有屏幕排线或液晶硬件通病，表现为随温度升高出现闪烁、横向条纹，冷机正常，用一会就闪。如果苹果开机诊断界面也闪屏，基本就是硬件故障，软件修不好。</p>
+<p>使用<code>M1 iMac 2021</code>款有屏幕排线或液晶硬件通病，表现为随温度升高出现闪烁和横向条纹，关机冷却后正常，用一会又会出现闪屏。如果苹果开机诊断界面也闪屏，基本就是硬件故障，软件修不好。</p>
 <ol>
 <li>断电静置关机→拔掉电源线，等待3~5分钟，重新插电开机，释放残余供电。</li>
-<li>显示器设置调整系统设置&mdash;&gt;显示器。</li>
-</ol>
+<li>显示器设置调整系统设置&mdash;&gt;显示器。
 <ul>
 <li>关闭自动亮度、原彩显示 (<code>True Tone</code>)。</li>
 <li>关闭夜览。</li>
 <li>降低屏幕亮度，部分低亮度下的<code>PWM</code>闪烁会缓解。</li>
 <li>辅助功能&mdash;&gt;显示：打开减弱动态效果、降低透明度。</li>
 </ul>
+</li>
+</ol>
 <h1 id="cocoapods-cache">cocoapods cache</h1>
 <p>工具<code>cocoapods</code>的缓存分为两种，一种是<code>podspec</code>索引库缓存（每个<code>podspec</code>文件存储的是组件元信息），另一种是源码下载缓存（组件源码的压缩包）。</p>
 <ul>
 <li><code>spec</code>索引库缓存的存储位置为<code>~/.cocoapods/repos</code>，存放的是各个源的<code>podspec</code>索引文件（<code>CDN</code>模式现在不再完整拉取整个repo）。</li>
 <li>下载的组件压缩包缓存的存储位置为<code>~/Library/Caches/CocoaPods</code>，使用<code>pod cache</code>命令时管理的就是这个缓存。</li>
 </ul>
-<h2 id="组件包缓存">组件包缓存</h2>
+<h2 id="cache缓存">cache缓存</h2>
 <p>命令<code>pod cache</code>用于管理已经下载好的组件包缓存，而<code>pod repo</code>用于管理组件元信息索引库<code>podspec</code>。下面是查看某个组件包缓存的命令：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span><span style="color:#75715e"># 查看全部缓存</span>
 </span></span><span style="display:flex;"><span>pod cache list
@@ -1404,7 +1404,7 @@ code.has-jax {
     <li><a href="#m1-imac-闪屏">M1 iMac 闪屏</a></li>
     <li><a href="#cocoapods-cache">cocoapods cache</a>
       <ul>
-        <li><a href="#组件包缓存">组件包缓存</a>
+        <li><a href="#cache缓存">cache缓存</a>
           <ul>
             <li><a href="#作用机制">作用机制</a></li>
           </ul>
