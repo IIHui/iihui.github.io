@@ -241,7 +241,7 @@ code.has-jax {
     <i class="fa fa-file-word-o"></i>
 </span>
 <span class="post-meta-item-text">字数: </span>
-<span class="leancloud-visitors-count">23702</span>
+<span class="leancloud-visitors-count">23726</span>
 &nbsp; | &nbsp;
 <span class="post-meta-item-icon">
     <i class="fa fa-coffee"></i>
@@ -482,7 +482,7 @@ code.has-jax {
 </span></span><span style="display:flex;"><span>find ~/.cocoapods/repos/cocoapods -name <span style="color:#e6db74">&#34;Alamofire&#34;</span>
 </span></span></code></pre></div><p>需要注意的是从<code>CocoaPods 1.8</code>开始默认使用<code>CDN</code>模式，此时<code>~/.cocoapods/repos</code>目录很小，不是完整的仓库。即不会下载整个索引仓库，存放的只是少量按需下载的<code>podspec</code>缓存。</p>
 <h2 id="cache缓存">cache缓存</h2>
-<p>命令<code>pod repo</code>用于管理组件元信息索引库<code>podspec</code>，而命令<code>pod cache</code>用于管理已经下载好的组件包缓存。下面是查看某个组件包缓存的命令：</p>
+<p>命令<code>pod repo</code>用于管理组件元信息索引库<code>podspec</code>，而命令<code>pod cache</code>用于管理已经下载好的组件包缓存（源码或二进制）。下面是查看某个组件包缓存的命令：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span><span style="color:#75715e"># 查看全部缓存</span>
 </span></span><span style="display:flex;"><span>pod cache list
 </span></span><span style="display:flex;"><span>
@@ -515,8 +515,9 @@ code.has-jax {
 </span></span><span style="display:flex;"><span>│       └── &lt;Pod名称&gt;/
 </span></span><span style="display:flex;"><span>│           └── &lt;标识符&gt;.podspec.json
 </span></span><span style="display:flex;"><span>└── VERSION                       <span style="color:#75715e"># 记录缓存格式版本的元数据文件</span>
-</span></span></code></pre></div><p>上面目录只缓存已经下载完成的组件压缩包。普通<code>CDN</code>源、<code>cocoapods-art</code>私有制品源，<font color="#de7802">缓存逻辑完全一致，只是下载的源地址不同</font>。</p>
-<p>目录<code>Pods</code>是组件包缓存的核心，它存放下载的<code>Pod</code>组件<font color="#de7802">源码或二进制文件</font>。其下的<code>Release</code>目录存放的是从<code>CocoaPods</code>官方<code>Specs</code>仓库（<code>Trunk</code>）发布的公有<code>Pod</code>组件的下载内容。而其下的<code>External</code>目录存放的是通过<code>Podfile</code>中<code>:git, :path, :podspec</code>等方式引入的外部<code>Pod</code>组件的下载内容。</p>
+</span></span></code></pre></div><p><img src="https://files.seeusercontent.com/2026/12/14/2Zzm/2026-12-14_21-10-39.png" alt="目录结构"></p>
+<p>上面目录只缓存已经下载完的组件压缩包（源码或二进制包）。普通<code>CDN</code>源、<code>cocoapods-art</code>私有制品源，<font color="#de7802">缓存逻辑完全一致，只是下载的源地址不同</font>。</p>
+<p>目录<code>Pods</code>是组件包缓存的核心，它存放已下载的<code>Pod</code>组件<font color="#de7802">源码或二进制文件</font>。其下的<code>Release</code>目录存放从<code>CocoaPods</code>管理的<code>Specs</code>仓库（包括<code>repo-art</code>插件管理的）中发布的公有<code>Pod</code>组件包。而其下的<code>External</code>目录存放的是在<code>Podfile</code>中通过<code>:git, :path, :podspec</code>等方式引入的外部<code>Pod</code>组件的下载内容。</p>
 <p>而<code>Specs</code>目录是<code>Pods</code>目录的索引，存放与缓存<code>Pod</code>对应的<code>.podspec.json</code>文件，记录了<code>Pod</code>的版本、源文件地址、依赖等元数据。其下的<code>Release</code>目录与<code>Pods/Release/</code>对应，存放公开发布<code>Pod</code>组件的<code>spec</code>文件。而其下的<code>External</code>目录与<code>Pods/External/</code>对应，存放外部<code>Pod</code>的<code>spec</code>文件。</p>
 <p>使用<code>pod install/update</code>找到某个<code>pod</code>组件的目标版本时，会优先到<code>~/Library/Caches/CocoaPods/Pods/Release/库名/版本号/</code>查找压缩包。如果命中，就不再发起网络请求，直接从本地缓存压缩包解压到项目<code>Pods/</code>目录，这样能够极大加速<code>pod install/update</code>时间。</p>
 <p>如果未命中缓存，则按如下步骤执行：</p>
